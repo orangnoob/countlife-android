@@ -31,24 +31,24 @@ fun ConverterScreen(settings: SettingsRepository) {
     val parsed = input.trim().replace(',', '.').toDoubleOrNull()
     val output = parsed?.let { runCatching { UnitConverter.convert(it, category, from, to) }.getOrNull() }
     val error = when {
-        input.isBlank() -> "Enter a value"
-        parsed == null -> "Invalid number"
-        !parsed.isFinite() -> "Value must be finite"
-        output == null -> "Invalid value for this unit"
-        !output.isFinite() -> "Result is outside the supported range"
+        input.isBlank() -> "Masukkan nilai"
+        parsed == null -> "Angka tidak valid"
+        !parsed.isFinite() -> "Nilai harus berupa angka terbatas"
+        output == null -> "Nilai tidak valid untuk satuan ini"
+        !output.isFinite() -> "Hasil di luar rentang yang didukung"
         else -> null
     }
 
-    TrackCalculation("Unit Converter", "$input $from → $to", output?.let { formatValue(it, precision, settings.value.numberFormat) }.orEmpty(), error == null)
+    TrackCalculation("Konverter satuan", "$input $from → $to", output?.let { formatValue(it, precision, settings.value.numberFormat) }.orEmpty(), error == null)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Unit Converter", style = MaterialTheme.typography.headlineMedium)
-        Text("Convert between units instantly, including offline.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Konverter satuan", style = MaterialTheme.typography.headlineMedium)
+        Text("Konversi satuan secara langsung, termasuk saat offline.", color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         ExposedDropdownMenuBox(expanded = categoryExpanded, onExpandedChange = { categoryExpanded = !categoryExpanded }) {
             OutlinedTextField(
                 value = category.title, onValueChange = {}, readOnly = true,
-                label = { Text("Category") },
+                label = { Text("Kategori") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                 modifier = Modifier.menuAnchor().fillMaxWidth()
             )
@@ -67,17 +67,17 @@ fun ConverterScreen(settings: SettingsRepository) {
         OutlinedTextField(
             value = input,
             onValueChange = { input = it.filter { c -> c.isDigit() || c == '.' || c == ',' || c == '-' } },
-            label = { Text("Value") }, modifier = Modifier.fillMaxWidth(), singleLine = true
+            label = { Text("Nilai") }, modifier = Modifier.fillMaxWidth(), singleLine = true
         )
-        UnitPicker("From", from, category.units) { from = it }
+        UnitPicker("Dari", from, category.units) { from = it }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            OutlinedButton(onClick = { val old = from; from = to; to = old }) { Text("Swap units") }
+            OutlinedButton(onClick = { val old = from; from = to; to = old }) { Text("Tukar satuan") }
         }
-        UnitPicker("To", to, category.units) { to = it }
+        UnitPicker("Ke", to, category.units) { to = it }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Result", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Hasil", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(output?.takeIf { error == null }?.let { formatValue(it, precision, settings.value.numberFormat) } ?: "—",
                     style = MaterialTheme.typography.displaySmall)
                 Text(
@@ -87,15 +87,15 @@ fun ConverterScreen(settings: SettingsRepository) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(enabled = error == null, onClick = {
                         clipboard.setText(AnnotatedString(formatValue(output!!, precision, settings.value.numberFormat)))
-                    }) { Text("Copy result") }
+                    }) { Text("Salin hasil") }
                     TextButton(onClick = { showAll = !showAll }) {
-                        Text(if (showAll) "Hide comparison" else "Compare units")
+                        Text(if (showAll) "Sembunyikan perbandingan" else "Bandingkan satuan")
                     }
                 }
             }
         }
 
-        Text("Decimal precision: $precision", style = MaterialTheme.typography.titleSmall)
+        Text("Presisi desimal: $precision", style = MaterialTheme.typography.titleSmall)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf(2, 4, 6, 8, 12).forEachIndexed { index, value ->
                 SegmentedButton(selected = precision == value, onClick = { precision = value },
@@ -104,7 +104,7 @@ fun ConverterScreen(settings: SettingsRepository) {
         }
 
         if (showAll && parsed != null && parsed.isFinite() && error == null) {
-            Text("Unit comparison", style = MaterialTheme.typography.titleMedium)
+            Text("Perbandingan satuan", style = MaterialTheme.typography.titleMedium)
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     category.units.forEach { unit ->
