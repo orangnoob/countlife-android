@@ -65,7 +65,7 @@ jobs:
             gh release upload "$TAG" "$APK#CountLife-$VERSION.apk" --clobber
             gh release edit "$TAG" --title "CountLife $VERSION" --notes "Automated Android build for version $VERSION." --latest
           else
-            gh release create "$TAG" "$APK#CountLife-$VERSION-debug.apk" \
+            gh release create "$TAG" "$APK#CountLife-$VERSION.apk" \
               --title "CountLife $VERSION" \
               --notes "Automated Android build for version $VERSION." \
               --latest \
