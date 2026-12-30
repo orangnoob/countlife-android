@@ -14,17 +14,25 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import com.countlife.android.core.SettingsRepository
 
 @Composable
 fun SettingsScreen(settings: SettingsRepository) {
     val p = settings.value
+    var customPrecision by remember { mutableStateOf(p.decimalPrecision.toString()) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -47,9 +55,9 @@ fun SettingsScreen(settings: SettingsRepository) {
         }
         PreferenceCard("Number Format") {
             ChoiceRow("Decimal Precision", listOf("2" to "2", "4" to "4", "6" to "6", "8" to "8", "12" to "12"), p.decimalPrecision.toString()) { selected ->
-                settings.update { it.copy(decimalPrecision = selected.toInt()) }
+                customPrecision = selected\n                settings.update { it.copy(decimalPrecision = selected.toInt()) }
             }
-            ChoiceRow("Number Style", listOf("1,000.00" to "us", "1.000,00" to "eu"), p.numberFormat) { selected ->
+            OutlinedTextField(\n                value = customPrecision,\n                onValueChange = { input ->\n                    if (input.length <= 2 && input.all(Char::isDigit)) {\n                        customPrecision = input\n                        input.toIntOrNull()?.takeIf { it in 0..12 }?.let { value ->\n                            settings.update { it.copy(decimalPrecision = value) }\n                        }\n                    }\n                },\n                modifier = Modifier.fillMaxWidth(),\n                label = { Text("Custom precision (0–12)") },\n                supportingText = { Text("Enter any decimal precision from 0 to 12.") },\n                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),\n                singleLine = true\n            )\n            ChoiceRow("Number Style", listOf("1,000.00" to "us", "1.000,00" to "eu"), p.numberFormat) { selected ->
                 settings.update { it.copy(numberFormat = selected) }
             }
         }
@@ -69,7 +77,7 @@ fun SettingsScreen(settings: SettingsRepository) {
         }
         PreferenceCard("About") {
             Text("CountLife Android")
-            Text("Version 0.9.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Version 1.0.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(8.dp))
     }
