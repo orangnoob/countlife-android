@@ -24,9 +24,8 @@ fun SettingsScreen(settings: SettingsRepository) {
         Text("Pengaturan", style = MaterialTheme.typography.headlineMedium)
         Text("Atur tampilan dan preferensi aplikasi.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         PreferenceCard("Tampilan") {
-            ChoiceRow("Tema", listOf("Sistem" to "system", "Terang" to "light", "Gelap" to "dark"), p.theme) {
-                settings.update { it.copy(theme = it.let { _ -> it.theme }.let { _ -> p.theme }) }
-                settings.update { it.copy(theme = it.theme) }
+            ChoiceRow("Tema", listOf("Sistem" to "system", "Terang" to "light", "Gelap" to "dark"), p.theme) { selected ->
+                settings.update { it.copy(theme = selected) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
