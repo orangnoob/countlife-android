@@ -19,6 +19,16 @@ data class UserPreferences(
 class SettingsRepository(context: Context) {
     private val prefs = context.getSharedPreferences("countlife_settings", Context.MODE_PRIVATE)
 
+    init {
+        if (!prefs.getBoolean("soft_palette_migrated", false)) {
+            prefs.edit()
+                .putBoolean("dynamic_color", false)
+                .putString("language", "id")
+                .putBoolean("soft_palette_migrated", true)
+                .apply()
+        }
+    }
+
     var value by mutableStateOf(load())
         private set
 
