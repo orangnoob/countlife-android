@@ -2,15 +2,23 @@
 
 An all-in-one Android calculator and everyday utility app built with Kotlin and Jetpack Compose.
 
-## Current milestone: v0.5.0
+## Current milestone: v0.6.0
 
 - Calculator: arithmetic, percentage, roots, powers and exact fraction arithmetic
 - Unit converter: 9 categories, decimal/binary storage units, swap, comparison and precision control
 - Date & Calendar: monthly calendar, date range, weekday count, date arithmetic, age, countdown and day finder
-- Time & Clock: analog and digital clock, world clock, time-zone conversion and time difference
-- Stopwatch: start, pause, lap and reset using Android monotonic elapsed time
-- Countdown timer: start, pause and reset using Android monotonic elapsed time
-- Time-zone calculations use java.time and IANA zone rules, including daylight-saving transitions
+- Time & Clock: analog/digital clock, world clock, time-zone conversion, time difference, stopwatch and countdown
+- Financial: currency converter with online exchange rates and offline cache, discount calculator, salary estimator and split bill
+- Currency rates sourced from open.er-api.com, with last successful response cached locally for offline use
+
+## Financial calculation notes
+
+- Discount supports item price, discount percentage and quantity.
+- Salary converts daily, weekly, monthly and yearly amounts to an estimated monthly gross and net amount.
+- Daily salary assumes 26 paid days per month; weekly salary uses 52 weeks per year.
+- Salary deductions are a user-entered estimate. This is not a statutory Indonesian payroll or tax calculator.
+- Split bill supports an optional percentage tip.
+- Currency rates are indicative, not guaranteed bank rates. The app stores the latest successful rates and uses them when offline.
 
 ## Tech stack
 
@@ -25,11 +33,8 @@ gradle :app:assembleDebug
 
 GitHub Actions builds an optimized, minified APK for device testing. The APK is signed with the debug key; configure a private release signing key before publishing to Google Play.
 
-Timer limitation: the current countdown updates accurately while its screen is active. Background alarm/notification delivery and reboot recovery are not implemented yet.
-
 ## Roadmap
 
-- v0.6: financial calculators
 - v0.7: daily utilities
 - v0.8: history, favorites and saved results
 - v0.9: personalization and testing
