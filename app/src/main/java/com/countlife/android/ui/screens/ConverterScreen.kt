@@ -13,6 +13,7 @@ import com.countlife.android.core.UnitCategory
 import com.countlife.android.core.UnitConverter
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConverterScreen() {
     var category by remember { mutableStateOf(UnitCategory.LENGTH) }
