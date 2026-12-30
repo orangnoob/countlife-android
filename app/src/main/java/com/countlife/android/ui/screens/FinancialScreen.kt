@@ -50,6 +50,7 @@ private fun CurrencyTool() {
     var updated by remember { mutableStateOf(prefs.getString("updated", null) ?: "No saved rate") }
     var status by remember { mutableStateOf("Loading saved exchange rates…") }
     var loading by remember { mutableStateOf(false) }
+    var refreshRequest by remember { mutableIntStateOf(0) }
 
     fun readCache(): JSONObject? = runCatching {
         prefs.getString("rates", null)?.let { JSONObject(it) }
@@ -101,7 +102,7 @@ private fun CurrencyTool() {
     ResultCard("Converted amount", converted?.let { "%,.2f %s".format(Locale.US, it, to) } ?: "Rate unavailable")
     Text(status, style = MaterialTheme.typography.bodySmall)
     Text("Last update: $updated", style = MaterialTheme.typography.bodySmall)
-    OutlinedButton(onClick = { /* handled by a keyed refresh event */ }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Updating…" else "Rates refresh automatically when opened") }
+    OutlinedButton(onClick = { refreshRequest++ }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Updating…" else "Refresh exchange rates") }
     Text("Source: open.er-api.com. Cached rates are used offline; exchange rates are indicative and may not match bank or payment-provider rates.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
