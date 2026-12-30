@@ -18,7 +18,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val dateDisplay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
+private val dateDisplay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale("id", "ID"))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,11 +83,11 @@ private fun CalendarMonth(month: YearMonth, previous: () -> Unit, next: () -> Un
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = previous) { Text("‹") }
-                Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), style = MaterialTheme.typography.titleMedium)
+                Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale("id", "ID"))), style = MaterialTheme.typography.titleMedium)
                 TextButton(onClick = next) { Text("›") }
             }
             Row(Modifier.fillMaxWidth()) {
-                (if (firstDaySunday) listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat") else listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")).forEach {
+                (if (firstDaySunday) listOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab") else listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")).forEach {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(it, style = MaterialTheme.typography.labelSmall) }
                 }
             }
@@ -147,7 +147,7 @@ private fun AgeTool() {
     var birth by remember { mutableStateOf("2000-01-01") }
     var asOf by remember { mutableStateOf(LocalDate.now().toString()) }
     val age = runCatching { DateCalculator.age(LocalDate.parse(birth), LocalDate.parse(asOf)) }.getOrNull()
-    TrackCalculation("Kalkulator usia", "$birth → $asOf", age?.let { "${it.years} years, ${it.months} months, ${it.days} days" }.orEmpty())
+    TrackCalculation("Kalkulator usia", "$birth → $asOf", age?.let { "${it.years} tahun, ${it.months} bulan, ${it.days} hari" }.orEmpty())
     Text("Kalkulator usia", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(birth, { birth = it }, label = { Text("Tanggal lahir (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(asOf, { asOf = it }, label = { Text("Hitung usia pada tanggal (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
@@ -159,10 +159,10 @@ private fun AgeTool() {
 private fun CountdownTool() {
     var target by remember { mutableStateOf(LocalDate.now().plusDays(30).toString()) }
     val days = runCatching { DateCalculator.countdown(LocalDate.parse(target)) }.getOrNull()
-    TrackCalculation("Hitung mundur tanggal", target, days?.let { "$it days" }.orEmpty())
+    TrackCalculation("Hitung mundur tanggal", target, days?.let { "$it hari" }.orEmpty())
     Text("Hitung mundur menuju tanggal", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(target, { target = it }, label = { Text("Tanggal tujuan (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
-    val label = days?.let { if (it > 0) "$it days remaining" else if (it < 0) (0 - it).toString() + " hari lalu" else "Hari ini" } ?: "Tanggal tidak valid"
+    val label = days?.let { if (it > 0) "$it hari lagi" else if (it < 0) (0 - it).toString() + " hari lalu" else "Hari ini" } ?: "Tanggal tidak valid"
     ResultCard("Sisa waktu", label, "Berdasarkan tanggal lokal perangkat saat ini.")
 }
 
