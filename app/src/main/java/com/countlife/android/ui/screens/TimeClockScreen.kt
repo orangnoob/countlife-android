@@ -151,7 +151,7 @@ private fun ZoneConverter(use24: Boolean) {
     ZonePicker("Ke", to) { to = it }
     Button(onClick = { output = runCatching { TimeCalculator.convert(LocalDateTime.parse(input), from, to) }.getOrNull() }, modifier = Modifier.fillMaxWidth()) { Text("Konversi") }
     val pattern = if (use24) "yyyy-MM-dd HH:mm z" else "yyyy-MM-dd hh:mm a z"
-    ResultCard("Waktu hasil konversi", output?.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault())) ?: "Masukan tidak valid")
+    ResultCard("Waktu hasil konversi", output?.format(DateTimeFormatter.ofPattern(pattern, Locale("id", "ID"))) ?: "Masukan tidak valid")
     Text("Menggunakan aturan zona waktu IANA, termasuk perubahan waktu musiman.", style = MaterialTheme.typography.bodySmall)
 }
 
@@ -171,7 +171,7 @@ private fun TimeDifference() {
     val d = result
     val value = d?.let {
         val s = kotlin.math.abs(it.seconds)
-        (if (it.isNegative) "−" else "") + "%d days, %02d:%02d:%02d".format(s / 86400, s % 86400 / 3600, s % 3600 / 60, s % 60)
+        (if (it.isNegative) "−" else "") + "%d hari, %02d:%02d:%02d".format(s / 86400, s % 86400 / 3600, s % 3600 / 60, s % 60)
     } ?: "Masukan tidak valid"
     TrackCalculation("Selisih waktu", "$a ($za) ↔ $b ($zb)", value, d != null)
     ResultCard("Selisih waktu", value)
