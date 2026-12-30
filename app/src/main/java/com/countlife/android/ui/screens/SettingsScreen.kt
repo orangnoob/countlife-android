@@ -26,7 +26,7 @@ import com.countlife.android.core.SettingsRepository
 fun SettingsScreen(settings: SettingsRepository) {
     val p = settings.value
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("Settings", style = MaterialTheme.typography.headlineMedium)
@@ -36,13 +36,13 @@ fun SettingsScreen(settings: SettingsRepository) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
-                    Text("Dynamic Color")
+                    Text("Dynamic Color (overrides accent color)")
                     Text("Use Android wallpaper colors on Android 12+", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = p.dynamicColor, onCheckedChange = { enabled -> settings.update { it.copy(dynamicColor = enabled) } })
             }
             ChoiceRow("Accent Color", listOf("Blue" to "blue", "Green" to "green", "Purple" to "purple", "Orange" to "orange", "Red" to "red"), p.accentColor) { selected ->
-                settings.update { it.copy(accentColor = selected) }
+                settings.update { it.copy(accentColor = selected, dynamicColor = false) }
             }
         }
         PreferenceCard("Number Format") {
