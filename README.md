@@ -2,7 +2,7 @@
 
 An all-in-one Android calculator and everyday utility app built with Kotlin and Jetpack Compose.
 
-## Current milestone: v0.9.0
+## Current milestone: v1.0.0
 
 - Calculator: arithmetic, percentage, roots, powers and exact fraction arithmetic
 - Unit converter: 9 categories, decimal/binary storage units, swap, comparison and precision control
@@ -13,8 +13,9 @@ An all-in-one Android calculator and everyday utility app built with Kotlin and 
 - Calculation history: recent calculations are stored locally, with a bounded history of up to 300 entries
 - Saved results: keep important calculations separately from ordinary history
 - Favorites: mark frequently used tools and open them from the Favorites tab
-- Personalization: persistent Light/Dark/System theme, Android Dynamic Color, five accent colors, decimal precision (2/4/6/8/12), US/EU number formatting, 12/24-hour clock default, and configurable calendar week start
+- Personalization: persistent Light/Dark/System theme, Android Dynamic Color, five accent colors, preset and custom decimal precision (0-12), US/EU number formatting, 12/24-hour clock default, and configurable calendar week start
 - Settings are stored locally with SharedPreferences and survive app restarts
+- Automated unit tests cover calculator operations, fractions, unit conversion, date arithmetic, time zones, financial formulas and daily utility estimates
 - Result actions: copy and share saved calculation results
 
 ## Local data and privacy
@@ -55,8 +56,7 @@ GitHub Actions builds an optimized APK for device testing. The current workflow 
 
 ## Roadmap
 
-- v0.9: personalization controls implemented; full app localization, automated test coverage and broader device validation remain in progress
-- v1.0: stable release
+- v1.0.0: first stable feature-complete release build; language selection is saved but full screen translation remains incomplete
 
 
 ## Personalization notes (v0.9.0)
@@ -66,4 +66,12 @@ GitHub Actions builds an optimized APK for device testing. The current workflow 
 - The selected 12/24-hour preference initializes the Time & Clock screen; its in-screen switch can still override the preference for that session.
 - The first-weekday preference changes the calendar grid layout.
 - Language selection is currently stored as a preference only. Full translation of every screen has not been implemented yet.
-- Decimal precision choices are 2, 4, 6, 8 and 12 digits. A custom arbitrary precision input is not included in this milestone.
+- Decimal precision presets are 2, 4, 6, 8 and 12 digits, with a custom setting from 0 to 12.
+
+
+## v1.0.0 validation
+
+- GitHub Actions runs `testDebugUnitTest` before assembling the optimized release APK.
+- Unit tests cover core calculation logic. They do not replace manual device testing of UI, alarms, background behavior, accessibility or vendor-specific Android behavior.
+- The downloadable APK is signed with the debug signing key for installation/testing. It is not a Play Store production-signed artifact.
+- Language preference is persisted, but full Indonesian/English localization is not included in this release.
