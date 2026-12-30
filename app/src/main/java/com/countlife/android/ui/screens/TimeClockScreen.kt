@@ -144,6 +144,7 @@ private fun ZoneConverter(use24: Boolean) {
     var from by remember { mutableStateOf("Asia/Jakarta") }
     var to by remember { mutableStateOf("Europe/London") }
     var output by remember { mutableStateOf<ZonedDateTime?>(null) }
+    TrackCalculation("Time Zone Converter", "$input $from → $to", output?.toString().orEmpty())
     Text("Time zone converter", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(input, { input = it }, label = { Text("Date/time (YYYY-MM-DDTHH:mm)") }, modifier = Modifier.fillMaxWidth())
     ZonePicker("From", from) { from = it }
@@ -172,6 +173,7 @@ private fun TimeDifference() {
         val s = kotlin.math.abs(it.seconds)
         (if (it.isNegative) "−" else "") + "%d days, %02d:%02d:%02d".format(s / 86400, s % 86400 / 3600, s % 3600 / 60, s % 60)
     } ?: "Invalid input"
+    TrackCalculation("Time Difference", "$a ($za) ↔ $b ($zb)", value, d != null)
     ResultCard("Time difference", value)
 }
 
