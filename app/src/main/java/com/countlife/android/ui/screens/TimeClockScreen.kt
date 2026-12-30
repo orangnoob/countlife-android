@@ -54,18 +54,24 @@ private fun AnalogClock(use24: Boolean) {
     LaunchedEffect(Unit) { while (true) { instant = Instant.now(); delay(250) } }
     val z = instant.atZone(ZoneId.systemDefault())
     val pattern = if (use24) "HH:mm:ss" else "hh:mm:ss a"
+    val clockSurfaceVariant = MaterialTheme.colorScheme.surfaceVariant
+    val clockOutline = MaterialTheme.colorScheme.outline
+    val clockOnSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+    val clockOnSurface = MaterialTheme.colorScheme.onSurface
+    val clockPrimary = MaterialTheme.colorScheme.primary
+    val clockError = MaterialTheme.colorScheme.error
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(ZoneId.systemDefault().id, style = MaterialTheme.typography.labelLarge)
             Canvas(Modifier.size(250.dp)) {
                 val c = Offset(size.width / 2, size.height / 2)
                 val r = size.minDimension * .44f
-                drawCircle(MaterialTheme.colorScheme.surfaceVariant, r, c)
-                drawCircle(MaterialTheme.colorScheme.outline, r, c, style = Stroke(3.dp.toPx()))
+                drawCircle(clockSurfaceVariant, r, c)
+                drawCircle(clockOutline, r, c, style = Stroke(3.dp.toPx()))
                 for (i in 0 until 60) {
                     val a = Math.toRadians(i * 6.0 - 90)
                     val inner = r * if (i % 5 == 0) .81f else .90f
-                    drawLine(MaterialTheme.colorScheme.onSurfaceVariant,
+                    drawLine(clockOnSurfaceVariant,
                         Offset(c.x + kotlin.math.cos(a).toFloat() * inner, c.y + kotlin.math.sin(a).toFloat() * inner),
                         Offset(c.x + kotlin.math.cos(a).toFloat() * r * .94f, c.y + kotlin.math.sin(a).toFloat() * r * .94f),
                         if (i % 5 == 0) 3.dp.toPx() else 1.dp.toPx())
@@ -77,9 +83,9 @@ private fun AnalogClock(use24: Boolean) {
                     val a = Math.toRadians(v / max * 360 - 90)
                     drawLine(color, c, Offset(c.x + kotlin.math.cos(a).toFloat() * r * len, c.y + kotlin.math.sin(a).toFloat() * r * len), width, cap = StrokeCap.Round)
                 }
-                hand(hr, 12.0, .52f, 6.dp.toPx(), MaterialTheme.colorScheme.onSurface)
-                hand(min, 60.0, .72f, 4.dp.toPx(), MaterialTheme.colorScheme.primary)
-                hand(sec, 60.0, .82f, 2.dp.toPx(), MaterialTheme.colorScheme.error)
+                hand(hr, 12.0, .52f, 6.dp.toPx(), clockOnSurface)
+                hand(min, 60.0, .72f, 4.dp.toPx(), clockPrimary)
+                hand(sec, 60.0, .82f, 2.dp.toPx(), clockError)
                 drawCircle(MaterialTheme.colorScheme.primary, 5.dp.toPx(), c)
             }
             Text(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(z), style = MaterialTheme.typography.headlineLarge)
