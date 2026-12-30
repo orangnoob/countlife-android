@@ -2,11 +2,13 @@
 
 An all-in-one Android calculator and everyday utility app built with Kotlin and Jetpack Compose.
 
-## Current implementation
+## Current milestone: v0.2.0
 
-- Standard calculator: addition, subtraction, multiplication, division, percentage, square root and powers
-- Percentage calculator
-- Fraction calculator
+- Standard calculator: arithmetic, percentage, square root, cube root, powers and nth root
+- Percentage calculator: percent of, increase and decrease
+- Fraction calculator: exact fraction arithmetic with simplification and decimal result
+- Copy and share calculation results
+- Input validation and division-by-zero handling
 - Unit converter: length, weight and temperature
 - Material 3 interface with system-aware light/dark theme
 
@@ -16,18 +18,23 @@ An all-in-one Android calculator and everyday utility app built with Kotlin and 
 - Jetpack Compose
 - Material 3
 - Navigation Compose
-- MVVM-oriented package structure
+- Java 17
 
 ## Build
-
-Open the project in Android Studio with Android SDK 35 installed, or run:
 
 ```bash
 gradle :app:assembleDebug
 ```
 
-The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
+GitHub Actions builds an optimized, minified APK for device testing. The APK is signed with the debug key; configure a private release signing key before publishing to Google Play.
 
-## Status
+## Roadmap
 
-Early development. Date/time, financial and daily utility tools are planned for subsequent milestones.
+- v0.3: expanded unit converter
+- v0.4: date and calendar
+- v0.5: time and clock
+- v0.6: financial calculators
+- v0.7: daily utilities
+- v0.8: history, favorites and saved results
+- v0.9: personalization and testing
+- v1.0: stable release
