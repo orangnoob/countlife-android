@@ -76,7 +76,7 @@ fun ConverterScreen() {
                 Text(output?.takeIf { error == null }?.let { formatValue(it, precision) } ?: "—",
                     style = MaterialTheme.typography.displaySmall)
                 Text(
-                    if (error == null) "\${formatValue(parsed!!, precision)} $from = \${formatValue(output!!, precision)} $to" else error,
+                    if (error == null) "${formatValue(parsed!!, precision)} $from = ${formatValue(output!!, precision)} $to" else error,
                     color = if (error == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -136,5 +136,5 @@ private fun UnitPicker(label: String, selected: String, units: List<String>, onS
 
 private fun formatValue(value: Double, precision: Int): String {
     if (value == 0.0) return "0"
-    return String.format(Locale.US, "%.\${precision}f", value).trimEnd('0').trimEnd('.')
+    return String.format(Locale.US, "%.${precision}f", value).trimEnd('0').trimEnd('.')
 }
