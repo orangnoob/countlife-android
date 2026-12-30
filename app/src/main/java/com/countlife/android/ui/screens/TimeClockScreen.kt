@@ -59,6 +59,7 @@ private fun AnalogClock(use24: Boolean) {
     val clockOnSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     val clockOnSurface = MaterialTheme.colorScheme.onSurface
     val clockPrimary = MaterialTheme.colorScheme.primary
+    val clockCenterColor = MaterialTheme.colorScheme.primary
     val clockError = MaterialTheme.colorScheme.error
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -86,7 +87,7 @@ private fun AnalogClock(use24: Boolean) {
                 hand(hr, 12.0, .52f, 6.dp.toPx(), clockOnSurface)
                 hand(min, 60.0, .72f, 4.dp.toPx(), clockPrimary)
                 hand(sec, 60.0, .82f, 2.dp.toPx(), clockError)
-                drawCircle(MaterialTheme.colorScheme.primary, 5.dp.toPx(), c)
+                drawCircle(clockCenterColor, 5.dp.toPx(), c)
             }
             Text(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(z), style = MaterialTheme.typography.headlineLarge)
             Text(z.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.getDefault())))
