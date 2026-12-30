@@ -170,10 +170,10 @@ private fun CountdownTool() {
 private fun DayFinderTool() {
     var dateText by remember { mutableStateOf(LocalDate.now().toString()) }
     val date = runCatching { LocalDate.parse(dateText) }.getOrNull()
-    TrackCalculation("Pencari hari", dateText, date?.let { DateCalculator.dayName(it) }.orEmpty())
+    TrackCalculation("Pencari hari", dateText, date?.let { dayNameId(it) }.orEmpty())
     Text("Pencari hari", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(dateText, { dateText = it }, label = { Text("Tanggal (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
-    ResultCard("Hari dalam minggu", date?.let { DateCalculator.dayName(it) } ?: "Tanggal tidak valid",
+    ResultCard("Hari dalam minggu", date?.let { dayNameId(it) } ?: "Tanggal tidak valid",
         date?.let { "Hari " + it.dayOfYear + " dari " + it.year } ?: "Masukkan tanggal yang valid.")
 }
 
@@ -186,4 +186,14 @@ private fun ResultCard(title: String, value: String, detail: String) {
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+private fun dayNameId(date: LocalDate): String = when (date.dayOfWeek) {
+    java.time.DayOfWeek.MONDAY -> "Senin"
+    java.time.DayOfWeek.TUESDAY -> "Selasa"
+    java.time.DayOfWeek.WEDNESDAY -> "Rabu"
+    java.time.DayOfWeek.THURSDAY -> "Kamis"
+    java.time.DayOfWeek.FRIDAY -> "Jumat"
+    java.time.DayOfWeek.SATURDAY -> "Sabtu"
+    java.time.DayOfWeek.SUNDAY -> "Minggu"
 }
