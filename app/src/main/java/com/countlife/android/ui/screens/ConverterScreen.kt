@@ -47,14 +47,14 @@ fun ConverterScreen(settings: SettingsRepository) {
 
         ExposedDropdownMenuBox(expanded = categoryExpanded, onExpandedChange = { categoryExpanded = !categoryExpanded }) {
             OutlinedTextField(
-                value = category.title, onValueChange = {}, readOnly = true,
+                value = categoryTitle(category), onValueChange = {}, readOnly = true,
                 label = { Text("Kategori") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                 modifier = Modifier.menuAnchor().fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = categoryExpanded, onDismissRequest = { categoryExpanded = false }) {
                 UnitCategory.entries.forEach { item ->
-                    DropdownMenuItem(text = { Text(item.title) }, onClick = {
+                    DropdownMenuItem(text = { Text(categoryTitle(item)) }, onClick = {
                         category = item
                         from = item.units.first()
                         to = item.units.getOrElse(1) { item.units.first() }
@@ -147,4 +147,16 @@ private fun formatValue(value: Double, precision: Int, numberFormat: String = "u
     formatter.maximumFractionDigits = precision.coerceIn(0, 12)
     formatter.minimumFractionDigits = 0
     return formatter.format(value)
+}
+
+private fun categoryTitle(category: UnitCategory): String = when (category) {
+    UnitCategory.LENGTH -> "Panjang"
+    UnitCategory.WEIGHT -> "Berat"
+    UnitCategory.AREA -> "Luas"
+    UnitCategory.VOLUME -> "Volume"
+    UnitCategory.TEMPERATURE -> "Suhu"
+    UnitCategory.SPEED -> "Kecepatan"
+    UnitCategory.TIME -> "Waktu"
+    UnitCategory.DATA_STORAGE -> "Penyimpanan data"
+    UnitCategory.DATA_TRANSFER -> "Transfer data"
 }
