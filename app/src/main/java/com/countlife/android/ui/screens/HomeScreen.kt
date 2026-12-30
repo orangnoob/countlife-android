@@ -39,7 +39,7 @@ private fun FeatureCard(title: String, description: String, onClick: () -> Unit)
 }
 
 @Composable
-fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit) {
+fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Library", style = MaterialTheme.typography.headlineMedium)
         Text("Choose a tool. Each feature has its own dedicated screen.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -49,7 +49,7 @@ fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () 
         LibraryItem("Date & Calendar", "Calendar, date difference, date calculator, age and countdown", "Available", onDate)
         LibraryItem("Time & Clock", "Analog clock, world clock, time zones, stopwatch and timer", "Available", onTime)
         LibraryItem("Financial", "Currency converter, discount, salary and split bill", "Available", onFinance)
-                LibraryItem("Daily Utilities", "Useful everyday utilities", "Coming soon")
+        LibraryItem("Daily Utilities", "Useful everyday utilities", "Coming soon")
     }
 }
 
