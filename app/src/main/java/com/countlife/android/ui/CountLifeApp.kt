@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import com.countlife.android.ui.screens.CalculatorScreen
 import com.countlife.android.ui.screens.ConverterScreen
 import com.countlife.android.ui.screens.DateCalendarScreen
+import com.countlife.android.ui.screens.FinancialScreen
 import com.countlife.android.ui.screens.HomeScreen
 import com.countlife.android.ui.screens.LibraryScreen
 import com.countlife.android.ui.screens.SettingsScreen
@@ -28,7 +29,7 @@ private enum class Destination(val label: String) {
 }
 
 private enum class LibraryFeature {
-    NONE, CALCULATOR, CONVERTER, DATE, TIME
+    NONE, CALCULATOR, CONVERTER, DATE, TIME, FINANCE
 }
 
 @Composable
@@ -81,6 +82,10 @@ fun CountLifeApp() {
                     onTime = {
                         selected = Destination.Library
                         activeFeature = LibraryFeature.TIME
+                    },
+                    onFinance = {
+                        selected = Destination.Library
+                        activeFeature = LibraryFeature.FINANCE
                     }
                 )
                 Destination.Library -> when (activeFeature) {
@@ -88,12 +93,14 @@ fun CountLifeApp() {
                         onCalculator = { activeFeature = LibraryFeature.CALCULATOR },
                         onConverter = { activeFeature = LibraryFeature.CONVERTER },
                         onDate = { activeFeature = LibraryFeature.DATE },
-                        onTime = { activeFeature = LibraryFeature.TIME }
+                        onTime = { activeFeature = LibraryFeature.TIME },
+                        onFinance = { activeFeature = LibraryFeature.FINANCE }
                     )
                     LibraryFeature.CALCULATOR -> CalculatorScreen()
                     LibraryFeature.CONVERTER -> ConverterScreen()
                     LibraryFeature.DATE -> DateCalendarScreen()
                     LibraryFeature.TIME -> TimeClockScreen()
+                    LibraryFeature.FINANCE -> FinancialScreen()
                 }
                 Destination.Settings -> SettingsScreen()
             }
