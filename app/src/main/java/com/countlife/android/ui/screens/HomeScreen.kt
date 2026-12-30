@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun HomeScreen(onOpenLibrary: () -> Unit, onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit) {
+fun HomeScreen(onOpenLibrary: () -> Unit, onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("CountLife", style = MaterialTheme.typography.headlineMedium)
         Text("Everyday tools, organized in one place.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -17,6 +17,7 @@ fun HomeScreen(onOpenLibrary: () -> Unit, onCalculator: () -> Unit, onConverter:
         FeatureCard("Unit Converter", "Convert 9 categories with instant comparison", onConverter)
         FeatureCard("Date & Calendar", "Calendar, date difference, age and countdown", onDate)
         FeatureCard("Time & Clock", "World clock, time zones, stopwatch and timer", onTime)
+        FeatureCard("Financial", "Currency, discount, salary and bill splitting", onFinance)
         Spacer(Modifier.height(4.dp))
         Card(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
@@ -47,8 +48,8 @@ fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () 
         LibraryItem("Unit Converter", "9 categories, precision control and comparison", "Available", onConverter)
         LibraryItem("Date & Calendar", "Calendar, date difference, date calculator, age and countdown", "Available", onDate)
         LibraryItem("Time & Clock", "Analog clock, world clock, time zones, stopwatch and timer", "Available", onTime)
-        LibraryItem("Finance", "Everyday financial calculations", "Coming soon")
-        LibraryItem("Daily Utilities", "Useful everyday utilities", "Coming soon")
+        LibraryItem("Financial", "Currency converter, discount, salary and split bill", "Available", onFinance)
+                LibraryItem("Daily Utilities", "Useful everyday utilities", "Coming soon")
     }
 }
 
@@ -77,7 +78,7 @@ fun SettingsScreen() {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
                 Text("About CountLife", style = MaterialTheme.typography.titleMedium)
-                Text("Version 0.5.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Version 0.6.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
