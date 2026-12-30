@@ -27,13 +27,13 @@ fun TimeClockScreen(default24Hour: Boolean = true) {
     var tab by remember { mutableIntStateOf(0) }
     var use24 by remember { mutableStateOf(default24Hour) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Time & Clock", style = MaterialTheme.typography.headlineMedium)
+        Text("Waktu & jam", style = MaterialTheme.typography.headlineMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("24-hour format", Modifier.weight(1f))
+            Text("Format 24 jam", Modifier.weight(1f))
             Switch(use24, { use24 = it })
         }
         ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
-            listOf("Clock", "World Clock", "Time Zone", "Difference", "Stopwatch", "Timer").forEachIndexed { i, name ->
+            listOf("Jam", "Jam dunia", "Zona waktu", "Selisih", "Stopwatch", "Pengatur waktu").forEachIndexed { i, name ->
                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text(name) })
             }
         }
@@ -103,8 +103,8 @@ private fun WorldClock(use24: Boolean) {
     val zones = listOf("Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura", "Asia/Singapore", "Asia/Tokyo",
         "Asia/Seoul", "Asia/Dubai", "Europe/London", "Europe/Paris", "America/New_York",
         "America/Los_Angeles", "Australia/Sydney").filter { it.contains(query, true) }
-    Text("World clock", style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(query, { query = it }, label = { Text("Filter time zones") }, modifier = Modifier.fillMaxWidth())
+    Text("Jam dunia", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(query, { query = it }, label = { Text("Cari zona waktu") }, modifier = Modifier.fillMaxWidth())
     zones.forEach { id ->
         val time = instant.atZone(ZoneId.of(id))
         val p = if (use24) "HH:mm:ss" else "hh:mm:ss a"
@@ -144,15 +144,15 @@ private fun ZoneConverter(use24: Boolean) {
     var from by remember { mutableStateOf("Asia/Jakarta") }
     var to by remember { mutableStateOf("Europe/London") }
     var output by remember { mutableStateOf<ZonedDateTime?>(null) }
-    TrackCalculation("Time Zone Converter", "$input $from → $to", output?.toString().orEmpty())
-    Text("Time zone converter", style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(input, { input = it }, label = { Text("Date/time (YYYY-MM-DDTHH:mm)") }, modifier = Modifier.fillMaxWidth())
-    ZonePicker("From", from) { from = it }
-    ZonePicker("To", to) { to = it }
-    Button(onClick = { output = runCatching { TimeCalculator.convert(LocalDateTime.parse(input), from, to) }.getOrNull() }, modifier = Modifier.fillMaxWidth()) { Text("Convert") }
+    TrackCalculation("Konverter zona waktu", "$input $from → $to", output?.toString().orEmpty())
+    Text("Konverter zona waktu", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(input, { input = it }, label = { Text("Tanggal/waktu (YYYY-MM-DDTHH:mm)") }, modifier = Modifier.fillMaxWidth())
+    ZonePicker("Dari", from) { from = it }
+    ZonePicker("Ke", to) { to = it }
+    Button(onClick = { output = runCatching { TimeCalculator.convert(LocalDateTime.parse(input), from, to) }.getOrNull() }, modifier = Modifier.fillMaxWidth()) { Text("Konversi") }
     val pattern = if (use24) "yyyy-MM-dd HH:mm z" else "yyyy-MM-dd hh:mm a z"
-    ResultCard("Converted time", output?.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault())) ?: "Invalid input")
-    Text("Uses IANA time-zone rules, including daylight-saving transitions.", style = MaterialTheme.typography.bodySmall)
+    ResultCard("Waktu hasil konversi", output?.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault())) ?: "Masukan tidak valid")
+    Text("Menggunakan aturan zona waktu IANA, termasuk perubahan waktu musiman.", style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -162,19 +162,19 @@ private fun TimeDifference() {
     var za by remember { mutableStateOf("Asia/Jakarta") }
     var zb by remember { mutableStateOf("Europe/London") }
     var result by remember { mutableStateOf<Duration?>(null) }
-    Text("Time difference", style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(a, { a = it }, label = { Text("First date/time") }, modifier = Modifier.fillMaxWidth())
-    ZonePicker("First time zone", za) { za = it }
-    OutlinedTextField(b, { b = it }, label = { Text("Second date/time") }, modifier = Modifier.fillMaxWidth())
-    ZonePicker("Second time zone", zb) { zb = it }
-    Button(onClick = { result = runCatching { TimeCalculator.difference(LocalDateTime.parse(a), za, LocalDateTime.parse(b), zb) }.getOrNull() }, modifier = Modifier.fillMaxWidth()) { Text("Calculate") }
+    Text("Selisih waktu", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(a, { a = it }, label = { Text("Tanggal/waktu pertama") }, modifier = Modifier.fillMaxWidth())
+    ZonePicker("Zona waktu pertama", za) { za = it }
+    OutlinedTextField(b, { b = it }, label = { Text("Tanggal/waktu kedua") }, modifier = Modifier.fillMaxWidth())
+    ZonePicker("Zona waktu kedua", zb) { zb = it }
+    Button(onClick = { result = runCatching { TimeCalculator.difference(LocalDateTime.parse(a), za, LocalDateTime.parse(b), zb) }.getOrNull() }, modifier = Modifier.fillMaxWidth()) { Text("Hitung") }
     val d = result
     val value = d?.let {
         val s = kotlin.math.abs(it.seconds)
         (if (it.isNegative) "−" else "") + "%d days, %02d:%02d:%02d".format(s / 86400, s % 86400 / 3600, s % 3600 / 60, s % 60)
-    } ?: "Invalid input"
-    TrackCalculation("Time Difference", "$a ($za) ↔ $b ($zb)", value, d != null)
-    ResultCard("Time difference", value)
+    } ?: "Masukan tidak valid"
+    TrackCalculation("Selisih waktu", "$a ($za) ↔ $b ($zb)", value, d != null)
+    ResultCard("Selisih waktu", value)
 }
 
 @Composable
@@ -187,15 +187,15 @@ private fun Stopwatch() {
     LaunchedEffect(running) { while (running) { tick = SystemClock.elapsedRealtime(); delay(30) } }
     val elapsed = accumulated + if (running) tick - started else 0L
     Text("Stopwatch", style = MaterialTheme.typography.titleLarge)
-    ResultCard("Elapsed", TimeCalculator.formatDuration(elapsed))
+    ResultCard("Waktu berlalu", TimeCalculator.formatDuration(elapsed))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = {
             if (running) { accumulated += SystemClock.elapsedRealtime() - started; running = false }
             else { started = SystemClock.elapsedRealtime(); running = true }
-        }, modifier = Modifier.weight(1f)) { Text(if (running) "Pause" else "Start") }
-        OutlinedButton(onClick = { if (running) laps = laps + elapsed }, enabled = running, modifier = Modifier.weight(1f)) { Text("Lap") }
+        }, modifier = Modifier.weight(1f)) { Text(if (running) "Jeda" else "Mulai") }
+        OutlinedButton(onClick = { if (running) laps = laps + elapsed }, enabled = running, modifier = Modifier.weight(1f)) { Text("Putaran") }
         OutlinedButton(onClick = { running = false; accumulated = 0; laps = emptyList(); tick = SystemClock.elapsedRealtime() },
-            enabled = !running, modifier = Modifier.weight(1f)) { Text("Reset") }
+            enabled = !running, modifier = Modifier.weight(1f)) { Text("Atur ulang") }
     }
     laps.forEachIndexed { i, lap -> Text("Lap " + (i + 1) + ": " + TimeCalculator.formatDuration(lap)) }
 }
@@ -215,24 +215,24 @@ private fun CountdownTimer() {
             delay(100)
         }
     }
-    Text("Countdown timer", style = MaterialTheme.typography.titleLarge)
+    Text("Hitung mundur", style = MaterialTheme.typography.titleLarge)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(minutes, { minutes = it.filter(Char::isDigit).take(5) }, label = { Text("Minutes") }, modifier = Modifier.weight(1f))
-        OutlinedTextField(seconds, { seconds = it.filter(Char::isDigit).take(2) }, label = { Text("Seconds") }, modifier = Modifier.weight(1f))
+        OutlinedTextField(minutes, { minutes = it.filter(Char::isDigit).take(5) }, label = { Text("Menit") }, modifier = Modifier.weight(1f))
+        OutlinedTextField(seconds, { seconds = it.filter(Char::isDigit).take(2) }, label = { Text("Detik") }, modifier = Modifier.weight(1f))
     }
-    ResultCard("Remaining", TimeCalculator.formatDuration(remaining).substringBeforeLast('.'))
-    if (finished) Text("Timer finished", color = MaterialTheme.colorScheme.primary)
+    ResultCard("Tersisa", TimeCalculator.formatDuration(remaining).substringBeforeLast('.'))
+    if (finished) Text("Waktu habis", color = MaterialTheme.colorScheme.primary)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = {
             val duration = ((minutes.toLongOrNull() ?: 0) * 60 + (seconds.toLongOrNull() ?: 0)).coerceAtLeast(0)
             if (duration > 0) { remaining = duration * 1000; endAt = SystemClock.elapsedRealtime() + remaining; running = true; finished = false }
-        }, enabled = !running && ((minutes.toLongOrNull() ?: 0) * 60 + (seconds.toLongOrNull() ?: 0) > 0), modifier = Modifier.weight(1f)) { Text("Start") }
+        }, enabled = !running && ((minutes.toLongOrNull() ?: 0) * 60 + (seconds.toLongOrNull() ?: 0) > 0), modifier = Modifier.weight(1f)) { Text("Mulai") }
         OutlinedButton(onClick = { remaining = (endAt - SystemClock.elapsedRealtime()).coerceAtLeast(0); running = false },
-            enabled = running, modifier = Modifier.weight(1f)) { Text("Pause") }
+            enabled = running, modifier = Modifier.weight(1f)) { Text("Jeda") }
         OutlinedButton(onClick = { running = false; remaining = 0; finished = false },
-            modifier = Modifier.weight(1f)) { Text("Reset") }
+            modifier = Modifier.weight(1f)) { Text("Atur ulang") }
     }
-    Text("Timer uses Android's monotonic clock while this screen is active. Background alarm/notification support is not included yet.",
+    Text("Timer menggunakan jam monotonik Android saat layar ini aktif. Alarm/notifikasi saat aplikasi berjalan di latar belakang belum didukung.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
