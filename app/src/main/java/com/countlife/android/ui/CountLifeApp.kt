@@ -15,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import com.countlife.android.ui.screens.CalculatorScreen
 import com.countlife.android.ui.screens.ConverterScreen
+import com.countlife.android.ui.screens.DateCalendarScreen
 import com.countlife.android.ui.screens.HomeScreen
 import com.countlife.android.ui.screens.LibraryScreen
 import com.countlife.android.ui.screens.SettingsScreen
@@ -26,7 +27,7 @@ private enum class Destination(val label: String) {
 }
 
 private enum class LibraryFeature {
-    NONE, CALCULATOR, CONVERTER
+    NONE, CALCULATOR, CONVERTER, DATE
 }
 
 @Composable
@@ -71,6 +72,10 @@ fun CountLifeApp() {
                     onConverter = {
                         selected = Destination.Library
                         activeFeature = LibraryFeature.CONVERTER
+                    },
+                    onDate = {
+                        selected = Destination.Library
+                        activeFeature = LibraryFeature.DATE
                     }
                 )
                 Destination.Library -> when (activeFeature) {
@@ -80,6 +85,7 @@ fun CountLifeApp() {
                     )
                     LibraryFeature.CALCULATOR -> CalculatorScreen()
                     LibraryFeature.CONVERTER -> ConverterScreen()
+                    LibraryFeature.DATE -> DateCalendarScreen()
                 }
                 Destination.Settings -> SettingsScreen()
             }
