@@ -31,8 +31,8 @@ fun SettingsScreen(settings: SettingsRepository) {
     ) {
         Text("Settings", style = MaterialTheme.typography.headlineMedium)
         PreferenceCard("Appearance") {
-            ChoiceRow("Theme", listOf("System" to "system", "Light" to "light", "Dark" to "dark"), p.theme) {
-                settings.update { it.copy(theme = itValue(it, "theme", "system")) }
+            ChoiceRow("Theme", listOf("System" to "system", "Light" to "light", "Dark" to "dark"), p.theme) { selected ->
+                settings.update { it.copy(theme = selected) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
