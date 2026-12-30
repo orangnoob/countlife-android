@@ -16,7 +16,7 @@ import com.countlife.android.core.CalculationStore
 import java.text.DateFormat
 import java.util.Date
 
-private val countLifeTools = listOf("Kalkulator", "Konverter satuan", "Tanggal & kalender", "Waktu & jam", "Keuangan", "Utilitas harian")
+private val countLifeTools = listOf("Calculator", "Unit Converter", "Date & Calendar", "Time & Clock", "Financial", "Daily Utilities")
 
 @Composable
 fun HistoryScreen(onOpenTool: (String) -> Unit) {
@@ -66,7 +66,7 @@ fun HistoryScreen(onOpenTool: (String) -> Unit) {
                     Card(Modifier.fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Column(Modifier.weight(1f)) {
-                                Text(tool, style = MaterialTheme.typography.titleMedium)
+                                Text(when (tool) { "Calculator" -> "Kalkulator"; "Unit Converter" -> "Konverter satuan"; "Date & Calendar" -> "Tanggal & kalender"; "Time & Clock" -> "Waktu & jam"; "Financial" -> "Keuangan"; else -> "Utilitas harian" }, style = MaterialTheme.typography.titleMedium)
                                 Text(if (selected) "Ditambahkan ke favorit" else "Belum menjadi favorit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(onClick = { CalculationStore.setFavorite(context, tool, !selected); revision++ }) { Text(if (selected) "Hapus" else "Tambah") }
