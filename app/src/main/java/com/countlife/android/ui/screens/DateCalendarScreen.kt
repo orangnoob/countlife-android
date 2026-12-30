@@ -31,6 +31,8 @@ fun DateCalendarScreen() {
     var weekdaysOnly by remember { mutableStateOf(false) }
     val start = runCatching { LocalDate.parse(startText) }.getOrNull()
     val end = runCatching { LocalDate.parse(endText) }.getOrNull()
+    val dateDifference = if (start != null && end != null) kotlin.math.abs(if (weekdaysOnly) DateCalculator.workingDays(start, end) else DateCalculator.difference(start, end)).toString() + if (weekdaysOnly) " weekdays" else " days" else ""
+    TrackCalculation("Date Difference", "$startText → $endText", dateDifference, (tab == 0 || tab == 1) && dateDifference.isNotBlank())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Date & Calendar", style = MaterialTheme.typography.headlineMedium)
         ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
@@ -115,8 +117,10 @@ private fun DateAddTool() {
     var unit by remember { mutableStateOf(DateUnit.DAYS) }
     var subtract by remember { mutableStateOf(false) }
     val date = runCatching { LocalDate.parse(dateText) }.getOrNull()
+    TrackCalculation("Day Finder", dateText, date?.let { DateCalculator.dayName(it) }.orEmpty())
     val count = amount.toLongOrNull()
     val result = if (date != null && count != null) runCatching { DateCalculator.add(date, if (subtract) -count else count, unit) }.getOrNull() else null
+    TrackCalculation("Date Calculator", "$dateText ${if (subtract) "−" else "+"} $amount ${unit.name}", result?.toString().orEmpty())
     Text("Add or subtract from a date", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(dateText, { dateText = it }, label = { Text("Start date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(amount, { amount = it.filter(Char::isDigit) }, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth())
@@ -144,6 +148,7 @@ private fun AgeTool() {
     var birth by remember { mutableStateOf("2000-01-01") }
     var asOf by remember { mutableStateOf(LocalDate.now().toString()) }
     val age = runCatching { DateCalculator.age(LocalDate.parse(birth), LocalDate.parse(asOf)) }.getOrNull()
+    TrackCalculation("Age Calculator", "$birth → $asOf", age?.let { "${it.years} years, ${it.months} months, ${it.days} days" }.orEmpty())
     Text("Age calculator", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(birth, { birth = it }, label = { Text("Birth date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(asOf, { asOf = it }, label = { Text("Calculate age on (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
@@ -155,6 +160,7 @@ private fun AgeTool() {
 private fun CountdownTool() {
     var target by remember { mutableStateOf(LocalDate.now().plusDays(30).toString()) }
     val days = runCatching { DateCalculator.countdown(LocalDate.parse(target)) }.getOrNull()
+    TrackCalculation("Date Countdown", target, days?.let { "$it days" }.orEmpty())
     Text("Countdown to date", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(target, { target = it }, label = { Text("Target date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
     val label = days?.let { if (it > 0) "$it days remaining" else if (it < 0) (0 - it).toString() + " days ago" else "Today" } ?: "Invalid date"
