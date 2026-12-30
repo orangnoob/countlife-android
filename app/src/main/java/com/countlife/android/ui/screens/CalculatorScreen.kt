@@ -1,20 +1,31 @@
 package com.countlife.android.ui.screens
+
+import android.content.Intent
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.countlife.android.core.CalculatorEngine
-import kotlin.math.abs
+import java.util.Locale
 
 @Composable
 fun CalculatorScreen() {
     var tab by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        Text("Calculator", Modifier.padding(start = 20.dp, top = 18.dp), style = MaterialTheme.typography.headlineMedium)
-        TabRow(selectedTabIndex = tab) {
+        Text("Calculator", Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp), style = MaterialTheme.typography.headlineMedium)
+        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
             listOf("Standard", "Percentage", "Fraction").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
             }
@@ -28,54 +39,153 @@ fun CalculatorScreen() {
 }
 
 @Composable
+private fun ResultActions(result: String) {
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = { clipboard.setText(AnnotatedString(result)) }, enabled = result.isNotBlank()) {
+            Text("Copy result")
+        }
+        TextButton(onClick = {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, "CountLife result: $result")
+            }
+            context.startActivity(Intent.createChooser(intent, "Share result"))
+        }, enabled = result.isNotBlank()) {
+            Text("Share")
+        }
+    }
+}
+
+@Composable
 private fun StandardCalculator() {
     var expression by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("0") }
     var error by remember { mutableStateOf<String?>(null) }
-    val keys = listOf("AC", "(", ")", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "√", "0", ".", "^", "%", "⌫", "=")
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    var rootDegree by remember { mutableStateOf("3") }
+    val keys = listOf("AC", "(", ")", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "^", "%", "⌫", "=")
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.End) {
-                Text(expression.ifBlank { "0" }, style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(10.dp))
-                Text(result, style = MaterialTheme.typography.displaySmall)
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.End) {
+                Text(expression.ifBlank { "0" }, style = MaterialTheme.typography.titleLarge, maxLines = 2)
+                Text(result, style = MaterialTheme.typography.displaySmall, maxLines = 1)
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                ResultActions(result)
             }
         }
-        LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            listOf("√", "∛", "x²", "x³").forEach { action ->
+                FilledTonalButton(
+                    onClick = {
+                        applyUnaryAction(action, expression, { result = it; expression = it }, { error = it })
+                    },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp)
+                ) { Text(action) }
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = rootDegree,
+                onValueChange = { rootDegree = it.filter(Char::isDigit).take(3) },
+                label = { Text("Root degree n") },
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+            OutlinedButton(onClick = {
+                runCatching {
+                    val degree = rootDegree.toInt()
+                    val value = CalculatorEngine.evaluate(expression)
+                    CalculatorEngine.nthRoot(value, degree)
+                }.onSuccess { value -> result = format(value); expression = result; error = null }
+                    .onFailure { error = it.message ?: "Invalid root" }
+            }, modifier = Modifier.weight(1f)) { Text("Calculate ⁿ√x") }
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(4),
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             items(keys) { key ->
-                FilledTonalButton(onClick = {
-                    error = null
-                    when (key) {
-                        "AC" -> { expression = ""; result = "0" }
-                        "⌫" -> expression = expression.dropLast(1)
-                        "=" -> try { result = format(CalculatorEngine.evaluate(expression)); expression = result } catch (e: Exception) { error = e.message ?: "Invalid expression" }
-                        "√" -> try { result = format(kotlin.math.sqrt(expression.toDouble())); expression = result } catch (_: Exception) { error = "Enter a non-negative number" }
-                        "%" -> try { result = format(expression.toDouble() / 100.0); expression = result } catch (_: Exception) { error = "Enter a number first" }
-                        else -> expression += when (key) { "×" -> "*"; "÷" -> "/"; "−" -> "-"; else -> key }
-                    }
-                }, modifier = Modifier.fillMaxWidth().height(58.dp)) { Text(key, style = MaterialTheme.typography.titleLarge) }
+                FilledTonalButton(
+                    onClick = {
+                        error = null
+                        when (key) {
+                            "AC" -> { expression = ""; result = "0" }
+                            "⌫" -> expression = expression.dropLast(1)
+                            "=" -> runCatching { CalculatorEngine.evaluate(expression) }
+                                .onSuccess { result = format(it); expression = result }
+                                .onFailure { error = it.message ?: "Invalid expression" }
+                            "%" -> runCatching { CalculatorEngine.evaluate(expression) / 100.0 }
+                                .onSuccess { result = format(it); expression = result }
+                                .onFailure { error = it.message ?: "Enter a number first" }
+                            else -> expression += when (key) { "×" -> "*"; "÷" -> "/"; "−" -> "-"; else -> key }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    contentPadding = PaddingValues(4.dp)
+                ) { Text(key, style = MaterialTheme.typography.titleLarge) }
             }
         }
     }
+}
+
+private fun applyUnaryAction(
+    action: String,
+    expression: String,
+    onSuccess: (String) -> Unit,
+    onError: (String) -> Unit
+) {
+    runCatching {
+        val value = CalculatorEngine.evaluate(expression)
+        when (action) {
+            "√" -> CalculatorEngine.squareRoot(value)
+            "∛" -> CalculatorEngine.cubeRoot(value)
+            "x²" -> CalculatorEngine.power(value, 2.0)
+            else -> CalculatorEngine.power(value, 3.0)
+        }
+    }.onSuccess { onSuccess(format(it)) }
+        .onFailure { onError(it.message ?: "Invalid calculation") }
 }
 
 @Composable
 private fun PercentageCalculator() {
     var amount by remember { mutableStateOf("100") }
     var percent by remember { mutableStateOf("10") }
-    val value = amount.toDoubleOrNull()
-    val rate = percent.toDoubleOrNull()
-    val result = if (value != null && rate != null) value * rate / 100.0 else null
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    var mode by remember { mutableIntStateOf(0) }
+    val result = runCatching {
+        val value = amount.toDouble()
+        val rate = percent.toDouble()
+        require(value.isFinite() && rate.isFinite() && rate >= 0.0) { "Enter valid non-negative values" }
+        when (mode) {
+            0 -> CalculatorEngine.percentageOf(value, rate)
+            1 -> CalculatorEngine.increaseByPercentage(value, rate)
+            else -> CalculatorEngine.decreaseByPercentage(value, rate)
+        }
+    }.getOrNull()
+    val explanation = when (mode) {
+        0 -> "$percent% of $amount"
+        1 -> "$amount increased by $percent%"
+        else -> "$amount decreased by $percent%"
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Percentage Calculator", style = MaterialTheme.typography.titleLarge)
-        OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(percent, { percent = it }, label = { Text("Percentage (%)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            listOf("Percent of", "Increase", "Decrease").forEachIndexed { index, label ->
+                SegmentedButton(mode == index, { mode = index }, SegmentedButtonDefaults.itemShape(index, 3)) { Text(label) }
+            }
+        }
+        OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        OutlinedTextField(percent, { percent = it }, label = { Text("Percentage (%)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
                 Text("Result", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(result?.let { format(it) } ?: "—", style = MaterialTheme.typography.displaySmall)
-                Text(if (result != null) "$percent% of $amount" else "Enter valid numbers")
+                Text(explanation, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ResultActions(result?.let(::format).orEmpty())
             }
         }
     }
@@ -88,55 +198,58 @@ private fun FractionCalculator() {
     var n2 by remember { mutableStateOf("1") }
     var d2 by remember { mutableStateOf("3") }
     var operation by remember { mutableStateOf("+") }
-    val a = n1.toLongOrNull()
-    val b = d1.toLongOrNull()
-    val c = n2.toLongOrNull()
-    val d = d2.toLongOrNull()
-    val fraction = if (a != null && b != null && c != null && d != null && b != 0L && d != 0L) {
-        val numerator = when (operation) {
-            "+" -> a * d + c * b
-            "−" -> a * d - c * b
-            "×" -> a * c
-            else -> a * d
+    val calculation = runCatching {
+        val first = CalculatorEngine.Fraction.parse(n1, d1)
+        val second = CalculatorEngine.Fraction.parse(n2, d2)
+        when (operation) {
+            "+" -> first + second
+            "−" -> first - second
+            "×" -> first * second
+            else -> first / second
         }
-        val denominator = if (operation == "×") b * d else if (operation == "÷") b * c else b * d
-        if (denominator == 0L) null else simplify(numerator, denominator)
-    } else null
-
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    }
+    val fraction = calculation.getOrNull()
+    val decimal = fraction?.decimal()?.let(::format)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Fraction Calculator", style = MaterialTheme.typography.titleLarge)
         Text("First fraction", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(n1, { n1 = it }, label = { Text("Numerator") }, modifier = Modifier.weight(1f), singleLine = true)
-            OutlinedTextField(d1, { d1 = it }, label = { Text("Denominator") }, modifier = Modifier.weight(1f), singleLine = true)
-        }
+        FractionInputRow(n1, { n1 = it }, d1, { d1 = it })
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf("+", "−", "×", "÷").forEachIndexed { index, op ->
                 SegmentedButton(operation == op, { operation = op }, SegmentedButtonDefaults.itemShape(index, 4)) { Text(op) }
             }
         }
         Text("Second fraction", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(n2, { n2 = it }, label = { Text("Numerator") }, modifier = Modifier.weight(1f), singleLine = true)
-            OutlinedTextField(d2, { d2 = it }, label = { Text("Denominator") }, modifier = Modifier.weight(1f), singleLine = true)
-        }
+        FractionInputRow(n2, { n2 = it }, d2, { d2 = it })
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
                 Text("Simplified result", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(fraction?.let { "${it.first}/${it.second}" } ?: "—", style = MaterialTheme.typography.displaySmall)
-                if (b == 0L || d == 0L) Text("Denominator cannot be zero", color = MaterialTheme.colorScheme.error)
+                Text(fraction?.toString() ?: "—", style = MaterialTheme.typography.displaySmall)
+                Text("Decimal: ${decimal ?: "—"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                calculation.exceptionOrNull()?.let {
+                    Text(it.message ?: "Invalid fraction", color = MaterialTheme.colorScheme.error)
+                }
+                ResultActions(fraction?.toString().orEmpty())
             }
         }
     }
 }
 
-private fun simplify(n: Long, d: Long): Pair<Long, Long> {
-    fun gcd(x: Long, y: Long): Long = if (y == 0L) abs(x) else gcd(y, x % y)
-    val divisor = gcd(n, d).coerceAtLeast(1L)
-    val sign = if (d < 0) -1 else 1
-    return (n / divisor * sign) to (abs(d) / divisor)
+@Composable
+private fun FractionInputRow(
+    numerator: String,
+    onNumeratorChange: (String) -> Unit,
+    denominator: String,
+    onDenominatorChange: (String) -> Unit
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(numerator, onNumeratorChange, label = { Text("Numerator") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        OutlinedTextField(denominator, onDenominatorChange, label = { Text("Denominator") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+    }
 }
 
-private fun format(value: Double): String =
-    if (value.isFinite() && value == value.toLong().toDouble()) value.toLong().toString()
-    else "%.8f".format(value).trimEnd('0').trimEnd('.')
+private fun format(value: Double): String {
+    if (!value.isFinite()) return "Error"
+    if (value == value.toLong().toDouble()) return value.toLong().toString()
+    return String.format(Locale.US, "%.8f", value).trimEnd('0').trimEnd('.')
+}
