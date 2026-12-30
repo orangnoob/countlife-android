@@ -2,16 +2,15 @@
 
 An all-in-one Android calculator and everyday utility app built with Kotlin and Jetpack Compose.
 
-## Current milestone: v0.4.0
+## Current milestone: v0.5.0
 
-- Calculator: standard arithmetic, percentage, roots, powers and exact fraction arithmetic
+- Calculator: arithmetic, percentage, roots, powers and exact fraction arithmetic
 - Unit converter: 9 categories, decimal/binary storage units, swap, comparison and precision control
-- Date & Calendar: monthly calendar with month navigation and selectable date range
-- Date difference: calendar days or weekdays only
-- Date calculator: add/subtract days, weeks, months and years
-- Age calculator: years, months and days
-- Countdown and day finder
-- Date logic uses java.time for leap years and calendar-aware date arithmetic
+- Date & Calendar: monthly calendar, date range, weekday count, date arithmetic, age, countdown and day finder
+- Time & Clock: analog and digital clock, world clock, time-zone conversion and time difference
+- Stopwatch: start, pause, lap and reset using Android monotonic elapsed time
+- Countdown timer: start, pause and reset using Android monotonic elapsed time
+- Time-zone calculations use java.time and IANA zone rules, including daylight-saving transitions
 
 ## Tech stack
 
@@ -26,9 +25,10 @@ gradle :app:assembleDebug
 
 GitHub Actions builds an optimized, minified APK for device testing. The APK is signed with the debug key; configure a private release signing key before publishing to Google Play.
 
+Timer limitation: the current countdown updates accurately while its screen is active. Background alarm/notification delivery and reboot recovery are not implemented yet.
+
 ## Roadmap
 
-- v0.5: time and clock
 - v0.6: financial calculators
 - v0.7: daily utilities
 - v0.8: history, favorites and saved results
