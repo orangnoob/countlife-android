@@ -19,6 +19,7 @@ import com.countlife.android.ui.screens.DateCalendarScreen
 import com.countlife.android.ui.screens.HomeScreen
 import com.countlife.android.ui.screens.LibraryScreen
 import com.countlife.android.ui.screens.SettingsScreen
+import com.countlife.android.ui.screens.TimeClockScreen
 
 private enum class Destination(val label: String) {
     Home("Home"),
@@ -27,7 +28,7 @@ private enum class Destination(val label: String) {
 }
 
 private enum class LibraryFeature {
-    NONE, CALCULATOR, CONVERTER, DATE
+    NONE, CALCULATOR, CONVERTER, DATE, TIME
 }
 
 @Composable
@@ -82,11 +83,13 @@ fun CountLifeApp() {
                     LibraryFeature.NONE -> LibraryScreen(
                         onCalculator = { activeFeature = LibraryFeature.CALCULATOR },
                         onConverter = { activeFeature = LibraryFeature.CONVERTER },
-                        onDate = { activeFeature = LibraryFeature.DATE }
+                        onDate = { activeFeature = LibraryFeature.DATE },
+                        onTime = { activeFeature = LibraryFeature.TIME }
                     )
                     LibraryFeature.CALCULATOR -> CalculatorScreen()
                     LibraryFeature.CONVERTER -> ConverterScreen()
                     LibraryFeature.DATE -> DateCalendarScreen()
+                    LibraryFeature.TIME -> TimeClockScreen()
                 }
                 Destination.Settings -> SettingsScreen()
             }
