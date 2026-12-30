@@ -47,7 +47,6 @@ fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () 
         LibraryItem("Unit Converter", "9 categories, precision control and comparison", "Available", onConverter)
         LibraryItem("Date & Calendar", "Calendar, date difference, date calculator, age and countdown", "Available", onDate)
         LibraryItem("Time & Clock", "Analog clock, world clock, time zones, stopwatch and timer", "Available", onTime)
-        LibraryItem("Time", "World clock, timer and stopwatch", "Coming soon")
         LibraryItem("Finance", "Everyday financial calculations", "Coming soon")
         LibraryItem("Daily Utilities", "Useful everyday utilities", "Coming soon")
     }
