@@ -22,7 +22,7 @@ private val dateDisplay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDe
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateCalendarScreen() {
+fun DateCalendarScreen(firstDaySunday: Boolean = false) {
     var tab by remember { mutableIntStateOf(0) }
     var month by remember { mutableStateOf(YearMonth.now()) }
     var startText by remember { mutableStateOf(LocalDate.now().toString()) }
@@ -47,7 +47,7 @@ fun DateCalendarScreen() {
                     OutlinedButton(onClick = { choosingStart = true }, modifier = Modifier.weight(1f)) { Text("Start: " + (start?.format(dateDisplay) ?: "Invalid")) }
                     OutlinedButton(onClick = { choosingStart = false }, modifier = Modifier.weight(1f)) { Text("End: " + (end?.format(dateDisplay) ?: "Invalid")) }
                 }
-                CalendarMonth(month, { month = month.minusMonths(1) }, { month = month.plusMonths(1) }, start, end) { date ->
+                CalendarMonth(month, { month = month.minusMonths(1) }, { month = month.plusMonths(1) }, start, end, firstDaySunday) { date ->
                     if (choosingStart) {
                         startText = date.toString()
                         if (end != null && date.isAfter(end)) endText = date.toString()
@@ -78,7 +78,7 @@ fun DateCalendarScreen() {
 }
 
 @Composable
-private fun CalendarMonth(month: YearMonth, previous: () -> Unit, next: () -> Unit, start: LocalDate?, end: LocalDate?, onDate: (LocalDate) -> Unit) {
+private fun CalendarMonth(month: YearMonth, previous: () -> Unit, next: () -> Unit, start: LocalDate?, end: LocalDate?, firstDaySunday: Boolean, onDate: (LocalDate) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -87,11 +87,11 @@ private fun CalendarMonth(month: YearMonth, previous: () -> Unit, next: () -> Un
                 TextButton(onClick = next) { Text("›") }
             }
             Row(Modifier.fillMaxWidth()) {
-                listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach {
+                (if (firstDaySunday) listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat") else listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")).forEach {
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(it, style = MaterialTheme.typography.labelSmall) }
                 }
             }
-            val offset = month.atDay(1).dayOfWeek.value - 1
+            val offset = if (firstDaySunday) month.atDay(1).dayOfWeek.value % 7 else month.atDay(1).dayOfWeek.value - 1
             val cells: List<LocalDate?> = List(offset) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }
             cells.chunked(7).forEach { week ->
                 Row(Modifier.fillMaxWidth()) {
