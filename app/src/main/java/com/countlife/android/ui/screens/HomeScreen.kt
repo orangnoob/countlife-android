@@ -44,7 +44,7 @@ private fun FeatureCard(title: String, description: String, onClick: () -> Unit)
 
 @Composable
 fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit, onDaily: () -> Unit, onHistory: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Library", style = MaterialTheme.typography.headlineMedium)
         Text("Choose a tool. Each feature has its own dedicated screen.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(4.dp))
