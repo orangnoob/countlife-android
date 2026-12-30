@@ -117,7 +117,6 @@ private fun DateAddTool() {
     var unit by remember { mutableStateOf(DateUnit.DAYS) }
     var subtract by remember { mutableStateOf(false) }
     val date = runCatching { LocalDate.parse(dateText) }.getOrNull()
-    TrackCalculation("Day Finder", dateText, date?.let { DateCalculator.dayName(it) }.orEmpty())
     val count = amount.toLongOrNull()
     val result = if (date != null && count != null) runCatching { DateCalculator.add(date, if (subtract) -count else count, unit) }.getOrNull() else null
     TrackCalculation("Date Calculator", "$dateText ${if (subtract) "−" else "+"} $amount ${unit.name}", result?.toString().orEmpty())
@@ -171,6 +170,7 @@ private fun CountdownTool() {
 private fun DayFinderTool() {
     var dateText by remember { mutableStateOf(LocalDate.now().toString()) }
     val date = runCatching { LocalDate.parse(dateText) }.getOrNull()
+    TrackCalculation("Day Finder", dateText, date?.let { DateCalculator.dayName(it) }.orEmpty())
     Text("Day finder", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(dateText, { dateText = it }, label = { Text("Date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
     ResultCard("Day of week", date?.let { DateCalculator.dayName(it) } ?: "Invalid date",
