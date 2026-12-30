@@ -1,6 +1,8 @@
 package com.countlife.android.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,7 +10,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun HomeScreen(onOpenLibrary: () -> Unit, onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit, onDaily: () -> Unit, onHistory: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("CountLife", style = MaterialTheme.typography.headlineMedium)
         Text("Everyday tools, organized in one place.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
