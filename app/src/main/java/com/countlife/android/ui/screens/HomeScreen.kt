@@ -70,21 +70,3 @@ private fun LibraryItem(title: String, description: String, status: String, onCl
     }
 }
 
-@Composable
-fun SettingsScreen() {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Settings", style = MaterialTheme.typography.headlineMedium)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp)) {
-                Text("Appearance", style = MaterialTheme.typography.titleMedium)
-                Text("The app currently follows your Android system theme.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp)) {
-                Text("About CountLife", style = MaterialTheme.typography.titleMedium)
-                Text("Version 0.8.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
