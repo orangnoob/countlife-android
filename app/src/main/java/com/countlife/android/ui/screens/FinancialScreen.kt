@@ -22,9 +22,9 @@ import java.util.Locale
 fun FinancialScreen() {
     var tab by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Financial Calculator", style = MaterialTheme.typography.headlineMedium)
+        Text("Kalkulator keuangan", style = MaterialTheme.typography.headlineMedium)
         ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
-            listOf("Currency", "Discount", "Salary", "Split Bill").forEachIndexed { i, label ->
+            listOf("Mata uang", "Diskon", "Gaji", "Bagi tagihan").forEachIndexed { i, label ->
                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label) })
             }
         }
@@ -47,8 +47,8 @@ private fun CurrencyTool() {
     var from by remember { mutableStateOf("USD") }
     var to by remember { mutableStateOf("IDR") }
     var rates by remember { mutableStateOf<JSONObject?>(null) }
-    var updated by remember { mutableStateOf(prefs.getString("updated", null) ?: "No saved rate") }
-    var status by remember { mutableStateOf("Loading saved exchange rates…") }
+    var updated by remember { mutableStateOf(prefs.getString("updated", null) ?: "Belum ada kurs tersimpan") }
+    var status by remember { mutableStateOf("Memuat kurs tersimpan…") }
     var loading by remember { mutableStateOf(false) }
     var refreshRequest by remember { mutableIntStateOf(0) }
 
@@ -58,7 +58,7 @@ private fun CurrencyTool() {
 
     suspend fun refresh() {
         loading = true
-        status = "Updating rates…"
+        status = "Memperbarui kurs…"
         val fetched = withContext(Dispatchers.IO) {
             runCatching {
                 val connection = URL("https://open.er-api.com/v6/latest/USD").openConnection()
@@ -71,14 +71,14 @@ private fun CurrencyTool() {
             val data = fetched.optJSONObject("rates")
             if (data != null) {
                 rates = data
-                val stamp = fetched.optString("time_last_update_utc", "Unknown update time")
+                val stamp = fetched.optString("time_last_update_utc", "Waktu pembaruan tidak diketahui")
                 updated = stamp
                 prefs.edit().putString("rates", data.toString()).putString("updated", stamp).apply()
-                status = "Rates updated from open.er-api.com"
-            } else status = "Invalid rate response"
+                status = "Kurs diperbarui dari open.er-api.com"
+            } else status = "Respons kurs tidak valid"
         } else {
             rates = readCache()
-            status = if (rates != null) "Offline mode: using saved rates" else "Could not load rates. Check your connection."
+            status = if (rates != null) "Mode offline: menggunakan kurs tersimpan" else "Kurs gagal dimuat. Periksa koneksi internet."
         }
         loading = false
     }
@@ -86,26 +86,26 @@ private fun CurrencyTool() {
     LaunchedEffect(refreshRequest) {
         if (refreshRequest == 0) {
             rates = readCache()
-            if (rates != null) status = "Using saved rates"
+            if (rates != null) status = "Menggunakan kurs tersimpan"
         }
         refresh()
     }
 
-    Text("Currency converter", style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth())
-    CurrencySelector("From", from) { from = it }
-    CurrencySelector("To", to) { to = it }
+    Text("Konverter mata uang", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(amount, { amount = it }, label = { Text("Jumlah") }, modifier = Modifier.fillMaxWidth())
+    CurrencySelector("Dari", from) { from = it }
+    CurrencySelector("Ke", to) { to = it }
     val converted = runCatching {
         val value = amount.toDouble()
-        val data = rates ?: error("Rates unavailable")
+        val data = rates ?: error("Kurs tidak tersedia")
         FinancialCalculator.convertCurrency(value, data.getDouble(from), data.getDouble(to))
     }.getOrNull()
     TrackCalculation("Currency Converter", "$amount $from → $to", converted?.let { "%,.2f %s".format(Locale.US, it, to) }.orEmpty())
-    ResultCard("Converted amount", converted?.let { "%,.2f %s".format(Locale.US, it, to) } ?: "Rate unavailable")
+    ResultCard("Jumlah hasil konversi", converted?.let { "%,.2f %s".format(Locale.US, it, to) } ?: "Kurs tidak tersedia")
     Text(status, style = MaterialTheme.typography.bodySmall)
-    Text("Last update: $updated", style = MaterialTheme.typography.bodySmall)
-    OutlinedButton(onClick = { refreshRequest++ }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Updating…" else "Refresh exchange rates") }
-    Text("Source: open.er-api.com. Cached rates are used offline; exchange rates are indicative and may not match bank or payment-provider rates.",
+    Text("Pembaruan terakhir: $updated", style = MaterialTheme.typography.bodySmall)
+    OutlinedButton(onClick = { refreshRequest++ }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Memperbarui…" else "Perbarui kurs") }
+    Text("Sumber: open.er-api.com. Kurs tersimpan digunakan saat offline; kurs hanya perkiraan dan dapat berbeda dari kurs bank atau penyedia pembayaran.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -136,35 +136,35 @@ private fun DiscountTool() {
         val finalPrice = FinancialCalculator.discount(original, percent)
         Triple(original * qty, finalPrice * qty, (original - finalPrice) * qty)
     }.getOrNull()
-    TrackCalculation("Discount", "$price × $quantity, $discount% off", result?.let { money(it.second) }.orEmpty())
-    Text("Discount calculator", style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(price, { price = it }, label = { Text("Original price per item") }, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(discount, { discount = it }, label = { Text("Discount (%)") }, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(quantity, { quantity = it.filter(Char::isDigit).take(5) }, label = { Text("Quantity") }, modifier = Modifier.fillMaxWidth())
-    ResultCard("Final price", result?.let { money(it.second) } ?: "Invalid input")
-    ResultCard("Total savings", result?.let { money(it.third) } ?: "—")
-    Text("Formula: final price = original price × (1 − discount / 100).", style = MaterialTheme.typography.bodySmall)
+    TrackCalculation("Diskon", "$price × $quantity, $discount% off", result?.let { money(it.second) }.orEmpty())
+    Text("Kalkulator diskon", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(price, { price = it }, label = { Text("Harga awal per barang") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(discount, { discount = it }, label = { Text("Diskon (%)") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(quantity, { quantity = it.filter(Char::isDigit).take(5) }, label = { Text("Jumlah barang") }, modifier = Modifier.fillMaxWidth())
+    ResultCard("Harga akhir", result?.let { money(it.second) } ?: "Masukan tidak valid")
+    ResultCard("Total penghematan", result?.let { money(it.third) } ?: "—")
+    Text("Rumus: harga akhir = harga awal × (1 − diskon / 100).", style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
 private fun SalaryTool() {
     var amount by remember { mutableStateOf("5000000") }
-    var period by remember { mutableStateOf("Monthly") }
+    var period by remember { mutableStateOf("Bulanan") }
     var deductions by remember { mutableStateOf("0") }
     val result = runCatching { FinancialCalculator.salary(amount.toDouble(), period, deductions.toDouble()) }.getOrNull()
-    TrackCalculation("Salary", "$amount $period, deductions $deductions%", result?.let { money(it.second) }.orEmpty())
-    Text("Salary calculator", style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(amount, { amount = it }, label = { Text("Salary amount") }, modifier = Modifier.fillMaxWidth())
-    Text("Pay period", style = MaterialTheme.typography.labelLarge)
+    TrackCalculation("Gaji", "$amount $period, deductions $deductions%", result?.let { money(it.second) }.orEmpty())
+    Text("Kalkulator gaji", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(amount, { amount = it }, label = { Text("Jumlah gaji") }, modifier = Modifier.fillMaxWidth())
+    Text("Periode pembayaran", style = MaterialTheme.typography.labelLarge)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("Daily", "Weekly", "Monthly", "Yearly").forEach { item ->
+        listOf("Harian", "Mingguan", "Bulanan", "Tahunan").forEach { item ->
             FilterChip(selected = period == item, onClick = { period = item }, label = { Text(item) })
         }
     }
-    OutlinedTextField(deductions, { deductions = it }, label = { Text("Estimated deductions (%)") }, modifier = Modifier.fillMaxWidth())
-    ResultCard("Estimated gross monthly", result?.let { money(it.first) } ?: "Invalid input")
-    ResultCard("Estimated net monthly", result?.let { money(it.second) } ?: "—")
-    Text("Daily salary assumes 26 paid workdays per month; weekly salary uses 52 weeks per year. This is an estimate, not an Indonesian payroll/tax calculation.",
+    OutlinedTextField(deductions, { deductions = it }, label = { Text("Potongan perkiraan (%)") }, modifier = Modifier.fillMaxWidth())
+    ResultCard("Perkiraan gaji kotor per bulan", result?.let { money(it.first) } ?: "Masukan tidak valid")
+    ResultCard("Perkiraan gaji bersih per bulan", result?.let { money(it.second) } ?: "—")
+    Text("Gaji harian diasumsikan 26 hari kerja berbayar per bulan; gaji mingguan menggunakan 52 minggu per tahun. Ini hanya perkiraan, bukan perhitungan pajak atau penggajian resmi Indonesia.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -174,14 +174,14 @@ private fun SplitBillTool() {
     var people by remember { mutableStateOf("3") }
     var tip by remember { mutableStateOf("0") }
     val result = runCatching { FinancialCalculator.splitBill(total.toDouble(), people.toInt(), tip.toDouble()) }.getOrNull()
-    TrackCalculation("Split Bill", "$total split $people people, tip $tip%", result?.let { money(it.second) + " per person" }.orEmpty())
-    Text("Split bill", style = MaterialTheme.typography.titleLarge)
-    OutlinedTextField(total, { total = it }, label = { Text("Bill total") }, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(people, { people = it.filter(Char::isDigit).take(4) }, label = { Text("Number of people") }, modifier = Modifier.fillMaxWidth())
-    OutlinedTextField(tip, { tip = it }, label = { Text("Additional tip (%)") }, modifier = Modifier.fillMaxWidth())
-    ResultCard("Total including tip", result?.let { money(it.first) } ?: "Invalid input")
-    ResultCard("Per person", result?.let { money(it.second) } ?: "—")
-    Text("Formula: (bill total × (1 + tip / 100)) ÷ number of people.", style = MaterialTheme.typography.bodySmall)
+    TrackCalculation("Bagi tagihan", "$total split $people people, tip $tip%", result?.let { money(it.second) + " per orang" }.orEmpty())
+    Text("Bagi tagihan", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(total, { total = it }, label = { Text("Total tagihan") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(people, { people = it.filter(Char::isDigit).take(4) }, label = { Text("Jumlah orang") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(tip, { tip = it }, label = { Text("Tip tambahan (%)") }, modifier = Modifier.fillMaxWidth())
+    ResultCard("Total termasuk tip", result?.let { money(it.first) } ?: "Masukan tidak valid")
+    ResultCard("Per orang", result?.let { money(it.second) } ?: "—")
+    Text("Rumus: (total tagihan × (1 + tip / 100)) ÷ jumlah orang.", style = MaterialTheme.typography.bodySmall)
 }
 
 private fun money(value: Double): String = NumberFormat.getNumberInstance(Locale("id", "ID")).format(value)

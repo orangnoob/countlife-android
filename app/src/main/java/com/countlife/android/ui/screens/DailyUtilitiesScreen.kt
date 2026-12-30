@@ -19,8 +19,8 @@ fun DailyUtilitiesScreen() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Daily Utilities", style = MaterialTheme.typography.headlineMedium)
-        Text("Calculate estimated travel fuel and household electricity costs.",
+        Text("Utilitas harian", style = MaterialTheme.typography.headlineMedium)
+        Text("Hitung perkiraan biaya bahan bakar perjalanan dan listrik rumah tangga.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         FuelCostSection()
         HorizontalDivider()
@@ -39,13 +39,13 @@ private fun FuelCostSection() {
     TrackCalculation("Fuel Cost", "$distance km, $efficiency km/L, Rp $price/L", result?.let { rupiah(it.totalCost) }.orEmpty())
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Fuel Cost Calculator", style = MaterialTheme.typography.titleLarge)
-        DecimalInput(distance, { distance = it }, "Travel distance (km)")
-        DecimalInput(efficiency, { efficiency = it }, "Vehicle efficiency (km/liter)")
-        DecimalInput(price, { price = it }, "Fuel price per liter (Rp)")
-        UtilityResult("Estimated fuel needed", result?.let { "${format(it.liters)} liter" } ?: "Invalid input")
-        UtilityResult("Estimated trip cost", result?.let { rupiah(it.totalCost) } ?: "—")
-        Text("Formula: distance ÷ vehicle efficiency × price per liter.",
+        Text("Kalkulator biaya bahan bakar", style = MaterialTheme.typography.titleLarge)
+        DecimalInput(distance, { distance = it }, "Jarak perjalanan (km)")
+        DecimalInput(efficiency, { efficiency = it }, "Efisiensi kendaraan (km/liter)")
+        DecimalInput(price, { price = it }, "Harga bahan bakar per liter (Rp)")
+        UtilityResult("Perkiraan bahan bakar yang dibutuhkan", result?.let { "${format(it.liters)} liter" } ?: "Masukan tidak valid")
+        UtilityResult("Perkiraan biaya perjalanan", result?.let { rupiah(it.totalCost) } ?: "—")
+        Text("Rumus: jarak ÷ efisiensi kendaraan × harga per liter.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -62,21 +62,21 @@ private fun ElectricityCostSection() {
     TrackCalculation("Electricity Cost", "$power W × $hours h/day × $days days, Rp $tariff/kWh", result?.let { rupiah(it.totalCost) }.orEmpty())
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Electricity Cost Calculator", style = MaterialTheme.typography.titleLarge)
-        DecimalInput(power, { power = it }, "Device power (watt)")
-        DecimalInput(hours, { hours = it }, "Usage per day (hours)")
+        Text("Kalkulator biaya listrik", style = MaterialTheme.typography.titleLarge)
+        DecimalInput(power, { power = it }, "Daya perangkat (watt)")
+        DecimalInput(hours, { hours = it }, "Lama penggunaan per hari (jam)")
         OutlinedTextField(
             value = days,
             onValueChange = { days = it.filter(Char::isDigit).take(3) },
-            label = { Text("Number of days") },
+            label = { Text("Jumlah hari") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        DecimalInput(tariff, { tariff = it }, "Electricity tariff (Rp/kWh)")
-        UtilityResult("Estimated energy use", result?.let { "${format(it.energyKwh)} kWh" } ?: "Invalid input")
-        UtilityResult("Estimated electricity cost", result?.let { rupiah(it.totalCost) } ?: "—")
-        Text("Formula: (watt ÷ 1,000) × hours per day × days × tariff per kWh. Enter your own tariff; taxes and other bill components may differ.",
+        DecimalInput(tariff, { tariff = it }, "Tarif listrik (Rp/kWh)")
+        UtilityResult("Perkiraan pemakaian energi", result?.let { "${format(it.energyKwh)} kWh" } ?: "Masukan tidak valid")
+        UtilityResult("Perkiraan biaya listrik", result?.let { rupiah(it.totalCost) } ?: "—")
+        Text("Rumus: (watt ÷ 1.000) × jam per hari × jumlah hari × tarif per kWh. Masukkan tarif Anda sendiri; pajak dan komponen tagihan lain dapat berbeda.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

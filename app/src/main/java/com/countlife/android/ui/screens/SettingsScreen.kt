@@ -1,28 +1,12 @@
 package com.countlife.android.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,26 +19,27 @@ fun SettingsScreen(settings: SettingsRepository) {
     var customPrecision by remember { mutableStateOf(p.decimalPrecision.toString()) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("Settings", style = MaterialTheme.typography.headlineMedium)
-        PreferenceCard("Appearance") {
-            ChoiceRow("Theme", listOf("System" to "system", "Light" to "light", "Dark" to "dark"), p.theme) { selected ->
+        Text("Pengaturan", style = MaterialTheme.typography.headlineMedium)
+        Text("Atur tampilan dan preferensi aplikasi.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        PreferenceCard("Tampilan") {
+            ChoiceRow("Tema", listOf("Sistem" to "system", "Terang" to "light", "Gelap" to "dark"), p.theme) { selected ->
                 settings.update { it.copy(theme = selected) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
-                    Text("Dynamic Color (overrides accent color)")
-                    Text("Use Android wallpaper colors on Android 12+", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Warna dinamis")
+                    Text("Gunakan warna wallpaper Android (Android 12+).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = p.dynamicColor, onCheckedChange = { enabled -> settings.update { it.copy(dynamicColor = enabled) } })
             }
-            ChoiceRow("Accent Color", listOf("Blue" to "blue", "Green" to "green", "Purple" to "purple", "Orange" to "orange", "Red" to "red"), p.accentColor) { selected ->
+            ChoiceRow("Warna aksen", listOf("Biru" to "blue", "Hijau" to "green", "Ungu" to "purple", "Oranye" to "orange", "Merah" to "red"), p.accentColor) { selected ->
                 settings.update { it.copy(accentColor = selected, dynamicColor = false) }
             }
         }
-        PreferenceCard("Number Format") {
-            ChoiceRow("Decimal Precision", listOf("2" to "2", "4" to "4", "6" to "6", "8" to "8", "12" to "12"), p.decimalPrecision.toString()) { selected ->
+        PreferenceCard("Format angka") {
+            ChoiceRow("Presisi desimal", listOf("2" to "2", "4" to "4", "6" to "6", "8" to "8", "12" to "12"), p.decimalPrecision.toString()) { selected ->
                 customPrecision = selected
                 settings.update { it.copy(decimalPrecision = selected.toInt()) }
             }
@@ -69,32 +54,30 @@ fun SettingsScreen(settings: SettingsRepository) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Custom precision (0-12)") },
-                supportingText = { Text("Enter any decimal precision from 0 to 12.") },
+                label = { Text("Presisi khusus (0–12)") },
+                supportingText = { Text("Masukkan jumlah angka desimal dari 0 sampai 12.") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
-            ChoiceRow("Number Style", listOf("1,000.00" to "us", "1.000,00" to "eu"), p.numberFormat) { selected ->
+            ChoiceRow("Format angka", listOf("1.000,00" to "eu", "1,000.00" to "us"), p.numberFormat) { selected ->
                 settings.update { it.copy(numberFormat = selected) }
             }
         }
-        PreferenceCard("Date & Time") {
-            ChoiceRow("Time Format", listOf("12-hour" to "12", "24-hour" to "24"), p.timeFormat) { selected ->
+        PreferenceCard("Tanggal & waktu") {
+            ChoiceRow("Format waktu", listOf("12 jam" to "12", "24 jam" to "24"), p.timeFormat) { selected ->
                 settings.update { it.copy(timeFormat = selected) }
             }
-            ChoiceRow("First Day of Week", listOf("Sunday" to "sunday", "Monday" to "monday"), p.firstDayOfWeek) { selected ->
+            ChoiceRow("Hari pertama dalam minggu", listOf("Minggu" to "sunday", "Senin" to "monday"), p.firstDayOfWeek) { selected ->
                 settings.update { it.copy(firstDayOfWeek = selected) }
             }
         }
-        PreferenceCard("Language") {
-            ChoiceRow("App Language", listOf("English" to "en", "Bahasa Indonesia" to "id"), p.language) { selected ->
-                settings.update { it.copy(language = selected) }
-            }
-            Text("Language preference is saved. Full translation of all tool screens is not yet implemented.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        PreferenceCard("Bahasa") {
+            Text("Bahasa Indonesia", style = MaterialTheme.typography.titleMedium)
+            Text("Bahasa Indonesia digunakan sebagai bahasa utama aplikasi.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        PreferenceCard("About") {
+        PreferenceCard("Tentang") {
             Text("CountLife Android")
-            Text("Version 1.0.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Versi 1.0.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -111,12 +94,7 @@ private fun PreferenceCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ChoiceRow(
-    title: String,
-    options: List<Pair<String, String>>,
-    selected: String,
-    onSelect: (String) -> Unit
-) {
+private fun ChoiceRow(title: String, options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.bodyMedium)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
