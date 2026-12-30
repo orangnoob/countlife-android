@@ -36,6 +36,7 @@ private fun FuelCostSection() {
     val result = runCatching {
         DailyUtilitiesCalculator.fuel(distance.toDouble(), efficiency.toDouble(), price.toDouble())
     }.getOrNull()
+    TrackCalculation("Fuel Cost", "$distance km, $efficiency km/L, Rp $price/L", result?.let { rupiah(it.totalCost) }.orEmpty())
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Fuel Cost Calculator", style = MaterialTheme.typography.titleLarge)
@@ -58,6 +59,7 @@ private fun ElectricityCostSection() {
     val result = runCatching {
         DailyUtilitiesCalculator.electricity(power.toDouble(), hours.toDouble(), days.toInt(), tariff.toDouble())
     }.getOrNull()
+    TrackCalculation("Electricity Cost", "$power W × $hours h/day × $days days, Rp $tariff/kWh", result?.let { rupiah(it.totalCost) }.orEmpty())
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Electricity Cost Calculator", style = MaterialTheme.typography.titleLarge)
