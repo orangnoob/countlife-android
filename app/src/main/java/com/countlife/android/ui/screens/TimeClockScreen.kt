@@ -23,9 +23,9 @@ private val localPattern = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimeClockScreen() {
+fun TimeClockScreen(default24Hour: Boolean = true) {
     var tab by remember { mutableIntStateOf(0) }
-    var use24 by remember { mutableStateOf(true) }
+    var use24 by remember { mutableStateOf(default24Hour) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Time & Clock", style = MaterialTheme.typography.headlineMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
