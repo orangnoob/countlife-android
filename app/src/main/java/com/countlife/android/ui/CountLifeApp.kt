@@ -111,7 +111,7 @@ fun CountLifeApp(settings: SettingsRepository) {
                     )
                     LibraryFeature.CALCULATOR -> CalculatorScreen()
                     LibraryFeature.CONVERTER -> ConverterScreen(settings)
-                    LibraryFeature.DATE -> DateCalendarScreen()
+                    LibraryFeature.DATE -> DateCalendarScreen(firstDaySunday = settings.value.firstDayOfWeek == "sunday")
                     LibraryFeature.TIME -> TimeClockScreen(default24Hour = settings.value.timeFormat == "24")
                     LibraryFeature.FINANCE -> FinancialScreen()
                     LibraryFeature.DAILY -> DailyUtilitiesScreen()
