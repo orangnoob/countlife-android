@@ -64,6 +64,7 @@ private fun StandardCalculator() {
     var result by remember { mutableStateOf("0") }
     var error by remember { mutableStateOf<String?>(null) }
     var rootDegree by remember { mutableStateOf("3") }
+    TrackCalculation("Calculator", expression, result, expression.isNotBlank() && expression == result && result != "0")
     val keys = listOf("AC", "(", ")", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "^", "%", "⌫", "=")
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Card(Modifier.fillMaxWidth()) {
@@ -171,6 +172,7 @@ private fun PercentageCalculator() {
         1 -> "$amount increased by $percent%"
         else -> "$amount decreased by $percent%"
     }
+    TrackCalculation("Percentage", explanation, result?.let(::format).orEmpty())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Percentage Calculator", style = MaterialTheme.typography.titleLarge)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -210,6 +212,7 @@ private fun FractionCalculator() {
     }
     val fraction = calculation.getOrNull()
     val decimal = fraction?.decimal()?.let(::format)
+    TrackCalculation("Fraction", "$n1/$d1 $operation $n2/$d2", fraction?.toString().orEmpty())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Fraction Calculator", style = MaterialTheme.typography.titleLarge)
         Text("First fraction", style = MaterialTheme.typography.labelLarge)
