@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun HomeScreen(onOpenLibrary: () -> Unit, onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit) {
+fun HomeScreen(onOpenLibrary: () -> Unit, onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit, onDaily: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("CountLife", style = MaterialTheme.typography.headlineMedium)
         Text("Everyday tools, organized in one place.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -18,6 +18,7 @@ fun HomeScreen(onOpenLibrary: () -> Unit, onCalculator: () -> Unit, onConverter:
         FeatureCard("Date & Calendar", "Calendar, date difference, age and countdown", onDate)
         FeatureCard("Time & Clock", "World clock, time zones, stopwatch and timer", onTime)
         FeatureCard("Financial", "Currency, discount, salary and bill splitting", onFinance)
+        FeatureCard("Daily Utilities", "Fuel cost and electricity usage estimates", onDaily)
         Spacer(Modifier.height(4.dp))
         Card(onClick = onOpenLibrary, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
@@ -39,7 +40,7 @@ private fun FeatureCard(title: String, description: String, onClick: () -> Unit)
 }
 
 @Composable
-fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit) {
+fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () -> Unit, onTime: () -> Unit, onFinance: () -> Unit, onDaily: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Library", style = MaterialTheme.typography.headlineMedium)
         Text("Choose a tool. Each feature has its own dedicated screen.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -49,7 +50,7 @@ fun LibraryScreen(onCalculator: () -> Unit, onConverter: () -> Unit, onDate: () 
         LibraryItem("Date & Calendar", "Calendar, date difference, date calculator, age and countdown", "Available", onDate)
         LibraryItem("Time & Clock", "Analog clock, world clock, time zones, stopwatch and timer", "Available", onTime)
         LibraryItem("Financial", "Currency converter, discount, salary and split bill", "Available", onFinance)
-        LibraryItem("Daily Utilities", "Useful everyday utilities", "Coming soon")
+        LibraryItem("Daily Utilities", "Fuel cost and electricity cost estimates", "Available", onDaily)
     }
 }
 
@@ -78,7 +79,7 @@ fun SettingsScreen() {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp)) {
                 Text("About CountLife", style = MaterialTheme.typography.titleMedium)
-                Text("Version 0.6.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Version 0.7.0", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
