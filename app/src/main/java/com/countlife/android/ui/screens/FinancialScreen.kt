@@ -100,6 +100,7 @@ private fun CurrencyTool() {
         val data = rates ?: error("Rates unavailable")
         FinancialCalculator.convertCurrency(value, data.getDouble(from), data.getDouble(to))
     }.getOrNull()
+    TrackCalculation("Currency Converter", "$amount $from → $to", converted?.let { "%,.2f %s".format(Locale.US, it, to) }.orEmpty())
     ResultCard("Converted amount", converted?.let { "%,.2f %s".format(Locale.US, it, to) } ?: "Rate unavailable")
     Text(status, style = MaterialTheme.typography.bodySmall)
     Text("Last update: $updated", style = MaterialTheme.typography.bodySmall)
@@ -135,6 +136,7 @@ private fun DiscountTool() {
         val finalPrice = FinancialCalculator.discount(original, percent)
         Triple(original * qty, finalPrice * qty, (original - finalPrice) * qty)
     }.getOrNull()
+    TrackCalculation("Discount", "$price × $quantity, $discount% off", result?.let { money(it.second) }.orEmpty())
     Text("Discount calculator", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(price, { price = it }, label = { Text("Original price per item") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(discount, { discount = it }, label = { Text("Discount (%)") }, modifier = Modifier.fillMaxWidth())
@@ -150,6 +152,7 @@ private fun SalaryTool() {
     var period by remember { mutableStateOf("Monthly") }
     var deductions by remember { mutableStateOf("0") }
     val result = runCatching { FinancialCalculator.salary(amount.toDouble(), period, deductions.toDouble()) }.getOrNull()
+    TrackCalculation("Salary", "$amount $period, deductions $deductions%", result?.let { money(it.second) }.orEmpty())
     Text("Salary calculator", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(amount, { amount = it }, label = { Text("Salary amount") }, modifier = Modifier.fillMaxWidth())
     Text("Pay period", style = MaterialTheme.typography.labelLarge)
@@ -171,6 +174,7 @@ private fun SplitBillTool() {
     var people by remember { mutableStateOf("3") }
     var tip by remember { mutableStateOf("0") }
     val result = runCatching { FinancialCalculator.splitBill(total.toDouble(), people.toInt(), tip.toDouble()) }.getOrNull()
+    TrackCalculation("Split Bill", "$total split $people people, tip $tip%", result?.let { money(it.second) + " per person" }.orEmpty())
     Text("Split bill", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(total, { total = it }, label = { Text("Bill total") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(people, { people = it.filter(Char::isDigit).take(4) }, label = { Text("Number of people") }, modifier = Modifier.fillMaxWidth())
