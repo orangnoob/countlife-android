@@ -20,6 +20,7 @@ import java.util.Locale
 
 private val dateDisplay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateCalendarScreen() {
     var tab by remember { mutableIntStateOf(0) }
