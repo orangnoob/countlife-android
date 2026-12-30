@@ -1,0 +1,182 @@
+package com.countlife.android.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.countlife.android.core.DateCalculator
+import com.countlife.android.core.DateUnit
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val dateDisplay = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
+
+@Composable
+fun DateCalendarScreen() {
+    var tab by remember { mutableIntStateOf(0) }
+    var month by remember { mutableStateOf(YearMonth.now()) }
+    var startText by remember { mutableStateOf(LocalDate.now().toString()) }
+    var endText by remember { mutableStateOf(LocalDate.now().plusDays(7).toString()) }
+    var choosingStart by remember { mutableStateOf(true) }
+    var weekdaysOnly by remember { mutableStateOf(false) }
+    val start = runCatching { LocalDate.parse(startText) }.getOrNull()
+    val end = runCatching { LocalDate.parse(endText) }.getOrNull()
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Date & Calendar", style = MaterialTheme.typography.headlineMedium)
+        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 0.dp) {
+            listOf("Calendar", "Difference", "Date Calculator", "Age", "Countdown", "Day Finder").forEachIndexed { i, label ->
+                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label) })
+            }
+        }
+        when (tab) {
+            0, 1 -> {
+                Text(if (tab == 0) "Monthly calendar" else "Date difference", style = MaterialTheme.typography.titleLarge)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { choosingStart = true }, modifier = Modifier.weight(1f)) { Text("Start: " + (start?.format(dateDisplay) ?: "Invalid")) }
+                    OutlinedButton(onClick = { choosingStart = false }, modifier = Modifier.weight(1f)) { Text("End: " + (end?.format(dateDisplay) ?: "Invalid")) }
+                }
+                CalendarMonth(month, { month = month.minusMonths(1) }, { month = month.plusMonths(1) }, start, end) { date ->
+                    if (choosingStart) {
+                        startText = date.toString()
+                        if (end != null && date.isAfter(end)) endText = date.toString()
+                        choosingStart = false
+                    } else {
+                        endText = date.toString()
+                        if (start != null && date.isBefore(start)) startText = date.toString()
+                        choosingStart = true
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(weekdaysOnly, { weekdaysOnly = it })
+                    Text("Count weekdays only (Mon–Fri)")
+                }
+                if (start != null && end != null) {
+                    val days = if (weekdaysOnly) DateCalculator.workingDays(start, end) else DateCalculator.difference(start, end)
+                    ResultCard("Date interval", kotlin.math.abs(days).toString() + if (weekdaysOnly) " weekdays" else " days",
+                        "Signed difference: " + DateCalculator.difference(start, end) + " days")
+                    Text("Inclusive calendar days: " + (kotlin.math.abs(DateCalculator.difference(start, end)) + 1))
+                } else Text("Use date format YYYY-MM-DD.", color = MaterialTheme.colorScheme.error)
+            }
+            2 -> DateAddTool()
+            3 -> AgeTool()
+            4 -> CountdownTool()
+            5 -> DayFinderTool()
+        }
+    }
+}
+
+@Composable
+private fun CalendarMonth(month: YearMonth, previous: () -> Unit, next: () -> Unit, start: LocalDate?, end: LocalDate?, onDate: (LocalDate) -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = previous) { Text("‹") }
+                Text(month.format(DateTimeFormatter.ofPattern("MMMM yyyy")), style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = next) { Text("›") }
+            }
+            Row(Modifier.fillMaxWidth()) {
+                listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Text(it, style = MaterialTheme.typography.labelSmall) }
+                }
+            }
+            val offset = month.atDay(1).dayOfWeek.value - 1
+            val cells: List<LocalDate?> = List(offset) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }
+            cells.chunked(7).forEach { week ->
+                Row(Modifier.fillMaxWidth()) {
+                    (week + List(7 - week.size) { null }).forEach { date ->
+                        val chosen = date != null && (date == start || date == end)
+                        Box(Modifier.weight(1f).aspectRatio(1f).padding(2.dp)
+                            .background(if (chosen) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface, RoundedCornerShape(50))
+                            .clickable(enabled = date != null) { date?.let(onDate) }, contentAlignment = Alignment.Center) {
+                            if (date != null) Text(date.dayOfMonth.toString(),
+                                color = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DateAddTool() {
+    var dateText by remember { mutableStateOf(LocalDate.now().toString()) }
+    var amount by remember { mutableStateOf("30") }
+    var unit by remember { mutableStateOf(DateUnit.DAYS) }
+    var subtract by remember { mutableStateOf(false) }
+    val date = runCatching { LocalDate.parse(dateText) }.getOrNull()
+    val count = amount.toLongOrNull()
+    val result = if (date != null && count != null) runCatching { DateCalculator.add(date, if (subtract) -count else count, unit) }.getOrNull() else null
+    Text("Add or subtract from a date", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(dateText, { dateText = it }, label = { Text("Start date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(amount, { amount = it.filter(Char::isDigit) }, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth())
+    DateUnitDropdown(unit) { unit = it }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = !subtract, onClick = { subtract = false }, label = { Text("Add") })
+        FilterChip(selected = subtract, onClick = { subtract = true }, label = { Text("Subtract") })
+    }
+    ResultCard("Result", result?.format(dateDisplay) ?: "Invalid input", "Uses calendar-aware month and year arithmetic.")
+}
+
+@Composable
+private fun DateUnitDropdown(unit: DateUnit, onChange: (DateUnit) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { expanded = true }) { Text(unit.name) }
+        DropdownMenu(expanded, { expanded = false }) {
+            DateUnit.entries.forEach { item -> DropdownMenuItem(text = { Text(item.name) }, onClick = { onChange(item); expanded = false }) }
+        }
+    }
+}
+
+@Composable
+private fun AgeTool() {
+    var birth by remember { mutableStateOf("2000-01-01") }
+    var asOf by remember { mutableStateOf(LocalDate.now().toString()) }
+    val age = runCatching { DateCalculator.age(LocalDate.parse(birth), LocalDate.parse(asOf)) }.getOrNull()
+    Text("Age calculator", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(birth, { birth = it }, label = { Text("Birth date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(asOf, { asOf = it }, label = { Text("Calculate age on (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
+    ResultCard("Age", age?.let { it.years.toString() + " years, " + it.months + " months, " + it.days + " days" } ?: "Invalid date or birth date is in the future",
+        "Calculated with calendar years and months.")
+}
+
+@Composable
+private fun CountdownTool() {
+    var target by remember { mutableStateOf(LocalDate.now().plusDays(30).toString()) }
+    val days = runCatching { DateCalculator.countdown(LocalDate.parse(target)) }.getOrNull()
+    Text("Countdown to date", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(target, { target = it }, label = { Text("Target date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
+    val label = days?.let { if (it > 0) "$it days remaining" else if (it < 0) (0 - it).toString() + " days ago" else "Today" } ?: "Invalid date"
+    ResultCard("Remaining time", label, "Based on the device's current local date.")
+}
+
+@Composable
+private fun DayFinderTool() {
+    var dateText by remember { mutableStateOf(LocalDate.now().toString()) }
+    val date = runCatching { LocalDate.parse(dateText) }.getOrNull()
+    Text("Day finder", style = MaterialTheme.typography.titleLarge)
+    OutlinedTextField(dateText, { dateText = it }, label = { Text("Date (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
+    ResultCard("Day of week", date?.let { DateCalculator.dayName(it) } ?: "Invalid date",
+        date?.let { "Day " + it.dayOfYear + " of " + it.year } ?: "Enter a valid date.")
+}
+
+@Composable
+private fun ResultCard(title: String, value: String, detail: String) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.headlineSmall)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
