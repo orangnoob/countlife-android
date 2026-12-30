@@ -81,7 +81,8 @@ fun CountLifeApp() {
                 Destination.Library -> when (activeFeature) {
                     LibraryFeature.NONE -> LibraryScreen(
                         onCalculator = { activeFeature = LibraryFeature.CALCULATOR },
-                        onConverter = { activeFeature = LibraryFeature.CONVERTER }
+                        onConverter = { activeFeature = LibraryFeature.CONVERTER },
+                        onDate = { activeFeature = LibraryFeature.DATE }
                     )
                     LibraryFeature.CALCULATOR -> CalculatorScreen()
                     LibraryFeature.CONVERTER -> ConverterScreen()
