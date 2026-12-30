@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -24,9 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.countlife.android.core.SettingsRepository
 
 @Composable
@@ -55,9 +55,26 @@ fun SettingsScreen(settings: SettingsRepository) {
         }
         PreferenceCard("Number Format") {
             ChoiceRow("Decimal Precision", listOf("2" to "2", "4" to "4", "6" to "6", "8" to "8", "12" to "12"), p.decimalPrecision.toString()) { selected ->
-                customPrecision = selected\n                settings.update { it.copy(decimalPrecision = selected.toInt()) }
+                customPrecision = selected
+                settings.update { it.copy(decimalPrecision = selected.toInt()) }
             }
-            OutlinedTextField(\n                value = customPrecision,\n                onValueChange = { input ->\n                    if (input.length <= 2 && input.all(Char::isDigit)) {\n                        customPrecision = input\n                        input.toIntOrNull()?.takeIf { it in 0..12 }?.let { value ->\n                            settings.update { it.copy(decimalPrecision = value) }\n                        }\n                    }\n                },\n                modifier = Modifier.fillMaxWidth(),\n                label = { Text("Custom precision (0–12)") },\n                supportingText = { Text("Enter any decimal precision from 0 to 12.") },\n                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),\n                singleLine = true\n            )\n            ChoiceRow("Number Style", listOf("1,000.00" to "us", "1.000,00" to "eu"), p.numberFormat) { selected ->
+            OutlinedTextField(
+                value = customPrecision,
+                onValueChange = { input ->
+                    if (input.length <= 2 && input.all(Char::isDigit)) {
+                        customPrecision = input
+                        input.toIntOrNull()?.takeIf { it in 0..12 }?.let { value ->
+                            settings.update { it.copy(decimalPrecision = value) }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Custom precision (0-12)") },
+                supportingText = { Text("Enter any decimal precision from 0 to 12.") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true
+            )
+            ChoiceRow("Number Style", listOf("1,000.00" to "us", "1.000,00" to "eu"), p.numberFormat) { selected ->
                 settings.update { it.copy(numberFormat = selected) }
             }
         }
@@ -73,7 +90,7 @@ fun SettingsScreen(settings: SettingsRepository) {
             ChoiceRow("App Language", listOf("English" to "en", "Bahasa Indonesia" to "id"), p.language) { selected ->
                 settings.update { it.copy(language = selected) }
             }
-            Text("Language preference is saved. Full translation of all tool screens is scheduled for a later update.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Language preference is saved. Full translation of all tool screens is not yet implemented.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         PreferenceCard("About") {
             Text("CountLife Android")
