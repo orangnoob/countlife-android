@@ -120,6 +120,7 @@ fun ConverterScreen() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UnitPicker(label: String, selected: String, units: List<String>, onSelect: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
