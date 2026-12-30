@@ -31,7 +31,7 @@ fun DateCalendarScreen(firstDaySunday: Boolean = false) {
     var weekdaysOnly by remember { mutableStateOf(false) }
     val start = runCatching { LocalDate.parse(startText) }.getOrNull()
     val end = runCatching { LocalDate.parse(endText) }.getOrNull()
-    val dateDifference = if (start != null && end != null) kotlin.math.abs(if (weekdaysOnly) DateCalculator.workingDays(start, end) else DateCalculator.difference(start, end)).toString() + if (weekdaysOnly) " weekdays" else " days" else ""
+    val dateDifference = if (start != null && end != null) kotlin.math.abs(if (weekdaysOnly) DateCalculator.workingDays(start, end) else DateCalculator.difference(start, end)).toString() + if (weekdaysOnly) " hari kerja" else " hari" else ""
     TrackCalculation("Selisih tanggal", "$startText → $endText", dateDifference, (tab == 0 || tab == 1) && dateDifference.isNotBlank())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Tanggal & kalender", style = MaterialTheme.typography.headlineMedium)
@@ -44,8 +44,8 @@ fun DateCalendarScreen(firstDaySunday: Boolean = false) {
             0, 1 -> {
                 Text(if (tab == 0) "Kalender bulanan" else "Selisih tanggal", style = MaterialTheme.typography.titleLarge)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { choosingStart = true }, modifier = Modifier.weight(1f)) { Text("Start: " + (start?.format(dateDisplay) ?: "Tidak valid")) }
-                    OutlinedButton(onClick = { choosingStart = false }, modifier = Modifier.weight(1f)) { Text("End: " + (end?.format(dateDisplay) ?: "Tidak valid")) }
+                    OutlinedButton(onClick = { choosingStart = true }, modifier = Modifier.weight(1f)) { Text("Mulai: " + (start?.format(dateDisplay) ?: "Tidak valid")) }
+                    OutlinedButton(onClick = { choosingStart = false }, modifier = Modifier.weight(1f)) { Text("Selesai: " + (end?.format(dateDisplay) ?: "Tidak valid")) }
                 }
                 CalendarMonth(month, { month = month.minusMonths(1) }, { month = month.plusMonths(1) }, start, end, firstDaySunday) { date ->
                     if (choosingStart) {
@@ -64,8 +64,8 @@ fun DateCalendarScreen(firstDaySunday: Boolean = false) {
                 }
                 if (start != null && end != null) {
                     val days = if (weekdaysOnly) DateCalculator.workingDays(start, end) else DateCalculator.difference(start, end)
-                    ResultCard("Rentang tanggal", kotlin.math.abs(days).toString() + if (weekdaysOnly) " weekdays" else " days",
-                        "Selisih bertanda: " + DateCalculator.difference(start, end) + " days")
+                    ResultCard("Rentang tanggal", kotlin.math.abs(days).toString() + if (weekdaysOnly) " hari kerja" else " hari",
+                        "Selisih bertanda: " + DateCalculator.difference(start, end) + " hari")
                     Text("Jumlah hari kalender (inklusif): " + (kotlin.math.abs(DateCalculator.difference(start, end)) + 1))
                 } else Text("Gunakan format tanggal YYYY-MM-DD.", color = MaterialTheme.colorScheme.error)
             }
@@ -135,9 +135,9 @@ private fun DateAddTool() {
 private fun DateUnitDropdown(unit: DateUnit, onChange: (DateUnit) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        OutlinedButton(onClick = { expanded = true }) { Text(unit.name) }
+        OutlinedButton(onClick = { expanded = true }) { Text(when (unit.name) { "YEARS" -> "Tahun"; "MONTHS" -> "Bulan"; "WEEKS" -> "Minggu"; else -> "Hari" }) }
         DropdownMenu(expanded, { expanded = false }) {
-            DateUnit.entries.forEach { item -> DropdownMenuItem(text = { Text(item.name) }, onClick = { onChange(item); expanded = false }) }
+            DateUnit.entries.forEach { item -> DropdownMenuItem(text = { Text(when (item.name) { "YEARS" -> "Tahun"; "MONTHS" -> "Bulan"; "WEEKS" -> "Minggu"; else -> "Hari" }) }, onClick = { onChange(item); expanded = false }) }
         }
     }
 }
@@ -151,7 +151,7 @@ private fun AgeTool() {
     Text("Kalkulator usia", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(birth, { birth = it }, label = { Text("Tanggal lahir (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
     OutlinedTextField(asOf, { asOf = it }, label = { Text("Hitung usia pada tanggal (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
-    ResultCard("Usia", age?.let { it.years.toString() + " years, " + it.months + " months, " + it.days + " days" } ?: "Tanggal tidak valid atau tanggal lahir berada di masa depan",
+    ResultCard("Usia", age?.let { it.years.toString() + " tahun, " + it.months + " bulan, " + it.days + " hari" } ?: "Tanggal tidak valid atau tanggal lahir berada di masa depan",
         "Dihitung berdasarkan tahun dan bulan kalender.")
 }
 
@@ -162,7 +162,7 @@ private fun CountdownTool() {
     TrackCalculation("Hitung mundur tanggal", target, days?.let { "$it days" }.orEmpty())
     Text("Hitung mundur menuju tanggal", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(target, { target = it }, label = { Text("Tanggal tujuan (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
-    val label = days?.let { if (it > 0) "$it days remaining" else if (it < 0) (0 - it).toString() + " days ago" else "Hari ini" } ?: "Tanggal tidak valid"
+    val label = days?.let { if (it > 0) "$it days remaining" else if (it < 0) (0 - it).toString() + " hari lalu" else "Hari ini" } ?: "Tanggal tidak valid"
     ResultCard("Sisa waktu", label, "Berdasarkan tanggal lokal perangkat saat ini.")
 }
 
@@ -174,7 +174,7 @@ private fun DayFinderTool() {
     Text("Pencari hari", style = MaterialTheme.typography.titleLarge)
     OutlinedTextField(dateText, { dateText = it }, label = { Text("Tanggal (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
     ResultCard("Hari dalam minggu", date?.let { DateCalculator.dayName(it) } ?: "Tanggal tidak valid",
-        date?.let { "Day " + it.dayOfYear + " of " + it.year } ?: "Masukkan tanggal yang valid.")
+        date?.let { "Hari " + it.dayOfYear + " dari " + it.year } ?: "Masukkan tanggal yang valid.")
 }
 
 @Composable
