@@ -36,6 +36,7 @@ fun ConverterScreen() {
         else -> null
     }
 
+    TrackCalculation("Unit Converter", "$input $from → $to", output?.let { formatValue(it, precision) }.orEmpty(), error == null)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Unit Converter", style = MaterialTheme.typography.headlineMedium)
