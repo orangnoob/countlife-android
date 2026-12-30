@@ -24,9 +24,9 @@ import java.util.Locale
 fun CalculatorScreen() {
     var tab by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        Text("Calculator", Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp), style = MaterialTheme.typography.headlineMedium)
+        Text("Kalkulator", Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp), style = MaterialTheme.typography.headlineMedium)
         ScrollableTabRow(selectedTabIndex = tab, edgePadding = 12.dp) {
-            listOf("Standard", "Percentage", "Fraction").forEachIndexed { index, label ->
+            listOf("Standar", "Persentase", "Pecahan").forEachIndexed { index, label ->
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(label) })
             }
         }
@@ -44,16 +44,16 @@ private fun ResultActions(result: String) {
     val context = LocalContext.current
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = { clipboard.setText(AnnotatedString(result)) }, enabled = result.isNotBlank()) {
-            Text("Copy result")
+            Text("Salin hasil")
         }
         TextButton(onClick = {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, "CountLife result: $result")
             }
-            context.startActivity(Intent.createChooser(intent, "Share result"))
+            context.startActivity(Intent.createChooser(intent, "Bagikan hasil"))
         }, enabled = result.isNotBlank()) {
-            Text("Share")
+            Text("Bagikan")
         }
     }
 }
@@ -64,7 +64,7 @@ private fun StandardCalculator() {
     var result by remember { mutableStateOf("0") }
     var error by remember { mutableStateOf<String?>(null) }
     var rootDegree by remember { mutableStateOf("3") }
-    TrackCalculation("Calculator", expression, result, expression.isNotBlank() && expression == result && result != "0")
+    TrackCalculation("Kalkulator", expression, result, expression.isNotBlank() && expression == result && result != "0")
     val keys = listOf("AC", "(", ")", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "^", "%", "⌫", "=")
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Card(Modifier.fillMaxWidth()) {
@@ -90,7 +90,7 @@ private fun StandardCalculator() {
             OutlinedTextField(
                 value = rootDegree,
                 onValueChange = { rootDegree = it.filter(Char::isDigit).take(3) },
-                label = { Text("Root degree n") },
+                label = { Text("Derajat akar n") },
                 modifier = Modifier.weight(1f),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -101,8 +101,8 @@ private fun StandardCalculator() {
                     val value = CalculatorEngine.evaluate(expression)
                     CalculatorEngine.nthRoot(value, degree)
                 }.onSuccess { value -> result = format(value); expression = result; error = null }
-                    .onFailure { error = it.message ?: "Invalid root" }
-            }, modifier = Modifier.weight(1f)) { Text("Calculate ⁿ√x") }
+                    .onFailure { error = it.message ?: "Akar tidak valid" }
+            }, modifier = Modifier.weight(1f)) { Text("Hitung ⁿ√x") }
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(4),
@@ -119,10 +119,10 @@ private fun StandardCalculator() {
                             "⌫" -> expression = expression.dropLast(1)
                             "=" -> runCatching { CalculatorEngine.evaluate(expression) }
                                 .onSuccess { result = format(it); expression = result }
-                                .onFailure { error = it.message ?: "Invalid expression" }
+                                .onFailure { error = it.message ?: "Ekspresi tidak valid" }
                             "%" -> runCatching { CalculatorEngine.evaluate(expression) / 100.0 }
                                 .onSuccess { result = format(it); expression = result }
-                                .onFailure { error = it.message ?: "Enter a number first" }
+                                .onFailure { error = it.message ?: "Masukkan angka terlebih dahulu" }
                             else -> expression += when (key) { "×" -> "*"; "÷" -> "/"; "−" -> "-"; else -> key }
                         }
                     },
@@ -149,7 +149,7 @@ private fun applyUnaryAction(
             else -> CalculatorEngine.power(value, 3.0)
         }
     }.onSuccess { onSuccess(format(it)) }
-        .onFailure { onError(it.message ?: "Invalid calculation") }
+        .onFailure { onError(it.message ?: "Perhitungan tidak valid") }
 }
 
 @Composable
@@ -160,7 +160,7 @@ private fun PercentageCalculator() {
     val result = runCatching {
         val value = amount.toDouble()
         val rate = percent.toDouble()
-        require(value.isFinite() && rate.isFinite() && rate >= 0.0) { "Enter valid non-negative values" }
+        require(value.isFinite() && rate.isFinite() && rate >= 0.0) { "Masukkan angka valid yang tidak negatif" }
         when (mode) {
             0 -> CalculatorEngine.percentageOf(value, rate)
             1 -> CalculatorEngine.increaseByPercentage(value, rate)
@@ -172,19 +172,19 @@ private fun PercentageCalculator() {
         1 -> "$amount increased by $percent%"
         else -> "$amount decreased by $percent%"
     }
-    TrackCalculation("Percentage", explanation, result?.let(::format).orEmpty())
+    TrackCalculation("Persentase", explanation, result?.let(::format).orEmpty())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Percentage Calculator", style = MaterialTheme.typography.titleLarge)
+        Text("Kalkulator persentase", style = MaterialTheme.typography.titleLarge)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            listOf("Percent of", "Increase", "Decrease").forEachIndexed { index, label ->
+            listOf("Persentase dari", "Kenaikan", "Penurunan").forEachIndexed { index, label ->
                 SegmentedButton(mode == index, { mode = index }, SegmentedButtonDefaults.itemShape(index, 3)) { Text(label) }
             }
         }
-        OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-        OutlinedTextField(percent, { percent = it }, label = { Text("Percentage (%)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        OutlinedTextField(amount, { amount = it }, label = { Text("Jumlah") }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        OutlinedTextField(percent, { percent = it }, label = { Text("Persentase (%)") }, modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
-                Text("Result", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Hasil", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(result?.let { format(it) } ?: "—", style = MaterialTheme.typography.displaySmall)
                 Text(explanation, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 ResultActions(result?.let(::format).orEmpty())
@@ -212,25 +212,25 @@ private fun FractionCalculator() {
     }
     val fraction = calculation.getOrNull()
     val decimal = fraction?.decimal()?.let(::format)
-    TrackCalculation("Fraction", "$n1/$d1 $operation $n2/$d2", fraction?.toString().orEmpty())
+    TrackCalculation("Pecahan", "$n1/$d1 $operation $n2/$d2", fraction?.toString().orEmpty())
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Fraction Calculator", style = MaterialTheme.typography.titleLarge)
-        Text("First fraction", style = MaterialTheme.typography.labelLarge)
+        Text("Kalkulator pecahan", style = MaterialTheme.typography.titleLarge)
+        Text("Pecahan pertama", style = MaterialTheme.typography.labelLarge)
         FractionInputRow(n1, { n1 = it }, d1, { d1 = it })
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf("+", "−", "×", "÷").forEachIndexed { index, op ->
                 SegmentedButton(operation == op, { operation = op }, SegmentedButtonDefaults.itemShape(index, 4)) { Text(op) }
             }
         }
-        Text("Second fraction", style = MaterialTheme.typography.labelLarge)
+        Text("Pecahan kedua", style = MaterialTheme.typography.labelLarge)
         FractionInputRow(n2, { n2 = it }, d2, { d2 = it })
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp)) {
-                Text("Simplified result", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Hasil sederhana", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(fraction?.toString() ?: "—", style = MaterialTheme.typography.displaySmall)
-                Text("Decimal: ${decimal ?: "—"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Desimal: ${decimal ?: "—"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 calculation.exceptionOrNull()?.let {
-                    Text(it.message ?: "Invalid fraction", color = MaterialTheme.colorScheme.error)
+                    Text(it.message ?: "Pecahan tidak valid", color = MaterialTheme.colorScheme.error)
                 }
                 ResultActions(fraction?.toString().orEmpty())
             }
@@ -246,13 +246,13 @@ private fun FractionInputRow(
     onDenominatorChange: (String) -> Unit
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(numerator, onNumeratorChange, label = { Text("Numerator") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        OutlinedTextField(denominator, onDenominatorChange, label = { Text("Denominator") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        OutlinedTextField(numerator, onNumeratorChange, label = { Text("Pembilang") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        OutlinedTextField(denominator, onDenominatorChange, label = { Text("Penyebut") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
     }
 }
 
 private fun format(value: Double): String {
-    if (!value.isFinite()) return "Error"
+    if (!value.isFinite()) return "Kesalahan"
     if (value == value.toLong().toDouble()) return value.toLong().toString()
     return String.format(Locale.US, "%.8f", value).trimEnd('0').trimEnd('.')
 }
