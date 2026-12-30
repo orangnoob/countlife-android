@@ -44,7 +44,7 @@ jobs:
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          gradle :app:assembleRelease
+          gradle :app:testDebugUnitTest :app:assembleRelease
           mkdir -p release
           cp app/build/outputs/apk/release/app-release.apk "release/CountLife-$VERSION.apk"
           ls -lh "release/CountLife-$VERSION.apk"
