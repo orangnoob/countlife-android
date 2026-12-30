@@ -89,8 +89,8 @@ private fun AnalogClock(use24: Boolean) {
                 hand(sec, 60.0, .82f, 2.dp.toPx(), clockError)
                 drawCircle(clockCenterColor, 5.dp.toPx(), c)
             }
-            Text(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()).format(z), style = MaterialTheme.typography.headlineLarge)
-            Text(z.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.getDefault())))
+            Text(DateTimeFormatter.ofPattern(pattern, Locale("id", "ID")).format(z), style = MaterialTheme.typography.headlineLarge)
+            Text(z.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("id", "ID"))))
         }
     }
 }
@@ -114,7 +114,7 @@ private fun WorldClock(use24: Boolean) {
                     Text(id.substringAfter('/').replace('_', ' '), style = MaterialTheme.typography.titleMedium)
                     Text(id, style = MaterialTheme.typography.bodySmall)
                 }
-                Text(time.format(DateTimeFormatter.ofPattern(p, Locale.getDefault())), style = MaterialTheme.typography.titleLarge)
+                Text(time.format(DateTimeFormatter.ofPattern(p, Locale("id", "ID"))), style = MaterialTheme.typography.titleLarge)
             }
         }
     }
@@ -197,7 +197,7 @@ private fun Stopwatch() {
         OutlinedButton(onClick = { running = false; accumulated = 0; laps = emptyList(); tick = SystemClock.elapsedRealtime() },
             enabled = !running, modifier = Modifier.weight(1f)) { Text("Atur ulang") }
     }
-    laps.forEachIndexed { i, lap -> Text("Lap " + (i + 1) + ": " + TimeCalculator.formatDuration(lap)) }
+    laps.forEachIndexed { i, lap -> Text("Putaran " + (i + 1) + ": " + TimeCalculator.formatDuration(lap)) }
 }
 
 @Composable
