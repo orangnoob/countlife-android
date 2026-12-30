@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import com.countlife.android.core.SettingsRepository
 import com.countlife.android.ui.screens.CalculatorScreen
 import com.countlife.android.ui.screens.ConverterScreen
 import com.countlife.android.ui.screens.DateCalendarScreen
@@ -35,7 +36,7 @@ private enum class LibraryFeature {
 }
 
 @Composable
-fun CountLifeApp() {
+fun CountLifeApp(settings: SettingsRepository) {
     var selected by remember { mutableStateOf(Destination.Home) }
     var activeFeature by remember { mutableStateOf(LibraryFeature.NONE) }
 
@@ -125,7 +126,7 @@ fun CountLifeApp() {
                         }
                     })
                 }
-                Destination.Settings -> SettingsScreen()
+                Destination.Settings -> SettingsScreen(settings)
             }
         }
     }
