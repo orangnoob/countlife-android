@@ -18,6 +18,7 @@ import com.countlife.android.ui.screens.ConverterScreen
 import com.countlife.android.ui.screens.DateCalendarScreen
 import com.countlife.android.ui.screens.FinancialScreen
 import com.countlife.android.ui.screens.DailyUtilitiesScreen
+import com.countlife.android.ui.screens.HistoryScreen
 import com.countlife.android.ui.screens.HomeScreen
 import com.countlife.android.ui.screens.LibraryScreen
 import com.countlife.android.ui.screens.SettingsScreen
@@ -30,7 +31,7 @@ private enum class Destination(val label: String) {
 }
 
 private enum class LibraryFeature {
-    NONE, CALCULATOR, CONVERTER, DATE, TIME, FINANCE, DAILY
+    NONE, CALCULATOR, CONVERTER, DATE, TIME, FINANCE, DAILY, HISTORY
 }
 
 @Composable
@@ -91,6 +92,10 @@ fun CountLifeApp() {
                     onDaily = {
                         selected = Destination.Library
                         activeFeature = LibraryFeature.DAILY
+                    },
+                    onHistory = {
+                        selected = Destination.Library
+                        activeFeature = LibraryFeature.HISTORY
                     }
                 )
                 Destination.Library -> when (activeFeature) {
@@ -100,7 +105,8 @@ fun CountLifeApp() {
                         onDate = { activeFeature = LibraryFeature.DATE },
                         onTime = { activeFeature = LibraryFeature.TIME },
                         onFinance = { activeFeature = LibraryFeature.FINANCE },
-                        onDaily = { activeFeature = LibraryFeature.DAILY }
+                        onDaily = { activeFeature = LibraryFeature.DAILY },
+                        onHistory = { activeFeature = LibraryFeature.HISTORY }
                     )
                     LibraryFeature.CALCULATOR -> CalculatorScreen()
                     LibraryFeature.CONVERTER -> ConverterScreen()
@@ -108,6 +114,16 @@ fun CountLifeApp() {
                     LibraryFeature.TIME -> TimeClockScreen()
                     LibraryFeature.FINANCE -> FinancialScreen()
                     LibraryFeature.DAILY -> DailyUtilitiesScreen()
+                    LibraryFeature.HISTORY -> HistoryScreen(onOpenTool = { tool ->
+                        activeFeature = when (tool) {
+                            "Calculator" -> LibraryFeature.CALCULATOR
+                            "Unit Converter" -> LibraryFeature.CONVERTER
+                            "Date & Calendar" -> LibraryFeature.DATE
+                            "Time & Clock" -> LibraryFeature.TIME
+                            "Financial" -> LibraryFeature.FINANCE
+                            else -> LibraryFeature.DAILY
+                        }
+                    })
                 }
                 Destination.Settings -> SettingsScreen()
             }
