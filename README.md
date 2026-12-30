@@ -2,7 +2,7 @@
 
 An all-in-one Android calculator and everyday utility app built with Kotlin and Jetpack Compose.
 
-## Current milestone: v0.8.0
+## Current milestone: v0.9.0
 
 - Calculator: arithmetic, percentage, roots, powers and exact fraction arithmetic
 - Unit converter: 9 categories, decimal/binary storage units, swap, comparison and precision control
@@ -13,6 +13,8 @@ An all-in-one Android calculator and everyday utility app built with Kotlin and 
 - Calculation history: recent calculations are stored locally, with a bounded history of up to 300 entries
 - Saved results: keep important calculations separately from ordinary history
 - Favorites: mark frequently used tools and open them from the Favorites tab
+- Personalization: persistent Light/Dark/System theme, Android Dynamic Color, five accent colors, decimal precision (2/4/6/8/12), US/EU number formatting, 12/24-hour clock default, and configurable calendar week start
+- Settings are stored locally with SharedPreferences and survive app restarts
 - Result actions: copy and share saved calculation results
 
 ## Local data and privacy
@@ -53,5 +55,15 @@ GitHub Actions builds an optimized APK for device testing. The current workflow 
 
 ## Roadmap
 
-- v0.9: personalization and testing
+- v0.9: personalization controls implemented; full app localization, automated test coverage and broader device validation remain in progress
 - v1.0: stable release
+
+
+## Personalization notes (v0.9.0)
+
+- Theme, Dynamic Color, accent color, precision, number style, time format, first weekday and language choice are persisted locally.
+- The selected precision and number style are applied to Unit Converter output.
+- The selected 12/24-hour preference initializes the Time & Clock screen; its in-screen switch can still override the preference for that session.
+- The first-weekday preference changes the calendar grid layout.
+- Language selection is currently stored as a preference only. Full translation of every screen has not been implemented yet.
+- Decimal precision choices are 2, 4, 6, 8 and 12 digits. A custom arbitrary precision input is not included in this milestone.
