@@ -15,7 +15,7 @@ class TimeCalculatorTest {
     @Test fun calculatesElapsedTimeAcrossZones() {
         val first = LocalDateTime.of(2024, 1, 1, 12, 0)
         val second = LocalDateTime.of(2024, 1, 1, 16, 0)
-        assertEquals(1L, TimeCalculator.difference(first, "Asia/Jakarta", second, "Asia/Tokyo").toHours())
+        assertEquals(2L, TimeCalculator.difference(first, "Asia/Jakarta", second, "Asia/Tokyo").toHours())
     }
 
     @Test fun formatsStopwatchDuration() {
