@@ -83,9 +83,11 @@ private fun CurrencyTool() {
         loading = false
     }
 
-    LaunchedEffect(Unit) {
-        rates = readCache()
-        if (rates != null) status = "Using saved rates"
+    LaunchedEffect(refreshRequest) {
+        if (refreshRequest == 0) {
+            rates = readCache()
+            if (rates != null) status = "Using saved rates"
+        }
         refresh()
     }
 
@@ -93,7 +95,6 @@ private fun CurrencyTool() {
     OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, modifier = Modifier.fillMaxWidth())
     CurrencySelector("From", from) { from = it }
     CurrencySelector("To", to) { to = it }
-    Button(onClick = { /* rates refresh is initiated below */ }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Live conversion") }
     val converted = runCatching {
         val value = amount.toDouble()
         val data = rates ?: error("Rates unavailable")
