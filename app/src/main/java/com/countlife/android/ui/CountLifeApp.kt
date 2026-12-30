@@ -77,6 +77,10 @@ fun CountLifeApp() {
                     onDate = {
                         selected = Destination.Library
                         activeFeature = LibraryFeature.DATE
+                    },
+                    onTime = {
+                        selected = Destination.Library
+                        activeFeature = LibraryFeature.TIME
                     }
                 )
                 Destination.Library -> when (activeFeature) {
